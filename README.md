@@ -7,7 +7,6 @@
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 [![Coverage status][coverage]][coverage-url]
-[![Documentation badge][documentation]][documentation-url]
 
 [package]: https://img.shields.io/badge/package-ESM--only-ffe536.svg
 [package-url]: https://nodejs.org/api/esm.html
@@ -29,9 +28,6 @@
 
 [coverage]: https://img.shields.io/codecov/c/github/browserslist/browserslist-useragent-regexp.svg
 [coverage-url]: https://app.codecov.io/gh/browserslist/browserslist-useragent-regexp
-
-[documentation]: https://img.shields.io/badge/API-Documentation-2b7489.svg
-[documentation-url]: https://browserslist.github.io/browserslist-useragent-regexp
 
 A utility to compile [browserslist query](https://github.com/browserslist/browserslist#queries) to a regex to test browser useragent. Simplest example: you can detect supported browsers on client-side.
 
@@ -139,19 +135,50 @@ pnpm bluare [query] [...options]
 | &#x2011;&#x2011;allowHigherVersions | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. | `false` |
 | &#x2011;&#x2011;allowZeroSubversions | Ignore match of patch or patch and minor, if they are 0. | `false` |
 
-## JS API basics
+## JS API
 
-Module exposes two main methods:
+```js
+import {
+  getUserAgentRegex,
+  getUserAgentRegexes
+} from 'browserslist-useragent-regexp'
+```
 
-### [getUserAgentRegexes(options)](https://browserslist.github.io/browserslist-useragent-regexp/functions/getUserAgentRegexes.html)
+Both methods take the same [options](#options). Without the `browsers` option, the browserslist config of your project is used, the same way `browserslist` itself finds it.
 
-Compile browserslist query to [regexes for each browser](#regex-info-object).
+### getUserAgentRegex(options?)
 
-### [getUserAgentRegex(options)](https://browserslist.github.io/browserslist-useragent-regexp/functions/getUserAgentRegex.html)
+Compiles a browserslist query to one regex, which matches useragents of all the requested browsers and versions. This is the regex the CLI prints.
 
-Compile browserslist query to one regex.
+```js
+const supportedBrowsers = getUserAgentRegex({
+  browsers: ['last 2 versions', 'not dead'],
+  allowHigherVersions: true
+})
 
-> [Description of all methods you can find in Documentation.](https://browserslist.github.io/browserslist-useragent-regexp/index.html)
+if (supportedBrowsers.test(navigator.userAgent)) {
+  // ...
+}
+```
+
+Returns `RegExp`.
+
+### getUserAgentRegexes(options?)
+
+Compiles a browserslist query to a separate regex for every useragent regex of the requested browsers, together with the info about which browser family and versions it was compiled for. Use it to inspect what a query matches, or to combine the regexes on your own.
+
+```js
+const regexes = getUserAgentRegexes({
+  browsers: 'last 2 chrome versions'
+})
+
+for (const { family, requestVersions, regex } of regexes) {
+  console.log(family, requestVersions, regex)
+}
+// chrome [ [ 157, 0, 0 ], [ 158, 0, 0 ] ] /Chrom(ium|e)\/15[78]\.0(\.\d+|)/
+```
+
+Returns an array of [regex info objects](#regex-info-object).
 
 #### Options
 
@@ -163,19 +190,58 @@ Compile browserslist query to one regex.
 | allowHigherVersions | `boolean` | `false` | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. |
 | allowZeroSubversions | `boolean` | `false` | Ignore match of patch or patch and minor, if they are 0. |
 
-Any of the [`browserslist` API options](https://github.com/browserslist/browserslist#js-api) may also be provided.
+Any of the [`browserslist` API options](https://github.com/browserslist/browserslist#js-api) may also be provided, for example `path` or `env`.
 
 #### Regex info object
 
 | Property | Type | Description |
 |----------|------|-------------|
-| family | `string` | Browser family. |
-| requestVersions | `[number, number, number][]` | Versions provided by browserslist. |
+| family | `string` | Browser family, as named in caniuse-lite: `chrome`, `firefox`, `ios_saf` and so on. |
+| requestVersions | `[number, number, number][]` | Browser versions requested by the query. |
+| matchedVersions | `[number, number, number][]` | Requested versions which the regex matches. |
 | regex | `RegExp` | Regex to match useragent with family and versions. |
+| regexAst | `AstRegExp` | [regexp-tree](https://github.com/DmitrySoshnikov/regexp-tree) AST of the regex. |
 | sourceRegex | `RegExp` | Original useragent regex, without versions. |
-| version | `[number, number, number] \| null` | Useragent version of regex. |
-| minVersion | `[number, number, number] \| null` | Useragent min version of regex. |
-| maxVersion | `[number, number, number] \| null` | Useragent max version of regex. |
+| version | `[number, number, number] \| undefined` | Browser version, when the source regex matches only one. |
+| minVersion | `[number, number, number] \| undefined` | Min browser version which the source regex matches. |
+| maxVersion | `[number, number, number] \| undefined` | Max browser version which the source regex matches. |
+
+### Step by step
+
+Both methods are shortcuts for a pipeline of exported functions. Call them one by one to get the intermediate results, as the `--verbose` option of the CLI does:
+
+```js
+import {
+  defaultOptions,
+  getBrowsersList,
+  mergeBrowserVersions,
+  getRegexesForBrowsers,
+  applyVersionsToRegexes,
+  compileRegexes,
+  compileRegex
+} from 'browserslist-useragent-regexp'
+
+const options = {
+  ...defaultOptions,
+  browsers: 'last 2 versions'
+}
+const browsers = mergeBrowserVersions(getBrowsersList(options))
+const regexes = applyVersionsToRegexes(getRegexesForBrowsers(browsers, options), options)
+
+compileRegexes(regexes) // the same as getUserAgentRegexes(options)
+compileRegex(regexes) // the same as getUserAgentRegex(options)
+```
+
+| Function | Description |
+|----------|-------------|
+| getBrowsersList(options) | Resolves the browserslist query to `{ family, version }` objects. |
+| mergeBrowserVersions(browsers) | Groups the browsers to a `Map` of family to its versions. |
+| getRegexesForBrowsers(browsers, options) | Picks useragent regexes for the browsers from [ua-regexes-lite](https://github.com/TrigenSoftware/ua-regexes-lite). |
+| applyVersionsToRegexes(regexes, options) | Puts the requested versions into the regexes. |
+| compileRegexes(regexes) | Optimizes every regex and turns it into `RegExp`. |
+| compileRegex(regexes) | Joins the regexes into one optimized `RegExp`. |
+| getPreUserAgentRegexes(options) | Runs the steps up to `applyVersionsToRegexes` at once, applying the default options. |
+| defaultOptions | Default values of the [options](#options). |
 
 ## Other
 

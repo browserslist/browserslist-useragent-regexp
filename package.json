@@ -52,8 +52,7 @@
     "test:types": "tsc -p tsconfig.build.json --noEmit",
     "test:size": "size-limit",
     "test": "run -p lint test:unit",
-    "build:demo": "node examples/buildDemo > ./docs/demo.html && cp -R examples/demojs/ docs/demojs/",
-    "build:docs": "typedoc ./src --tsconfig tsconfig.build.json --out ./docs --excludeExternals && touch docs/.nojekyll",
+    "build:demo": "mkdir -p docs && node examples/buildDemo > docs/index.html && cp docs/index.html docs/demo.html && cp -R examples/demojs/ docs/demojs/",
     "commit": "cz",
     "updateGitHooks": "simple-git-hooks"
   },
@@ -91,7 +90,6 @@
     "rollup-plugin-swc3": "^0.12.0",
     "simple-git-hooks": "^2.8.1",
     "size-limit": "^14.3.0",
-    "typedoc": "^0.28.0",
     "typescript": "^5.8.3",
     "vite": "^7.0.0",
     "vitest": "^3.0.0"
