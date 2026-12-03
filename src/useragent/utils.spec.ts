@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import {
+  describe,
+  it,
+  expect
+} from 'vitest'
 import type { Semver } from '../semver/types.js'
 import { findMatchedVersions } from './utils.js'
 

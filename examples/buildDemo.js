@@ -156,7 +156,7 @@ function renderUserAgentRegex({
   const sourceRegexString = sourceRegex.toString()
   const requestVersionsString = versionsToString(requestVersions)
   const matchedVersionsString = versionsToString(matchedVersions)
-  let regexBrowsersVersion = ''
+  let regexBrowsersVersion
 
   if (minVersion) {
     regexBrowsersVersion = minVersion.filter(isFinite).join('.')

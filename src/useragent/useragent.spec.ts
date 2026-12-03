@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import {
+  describe,
+  it,
+  expect
+} from 'vitest'
 import type { UserAgentRegex } from 'ua-regexes-lite'
 import type { BrowsersVersions } from '../browsers/types.js'
 import { getRegexesForBrowsers } from './useragent.js'

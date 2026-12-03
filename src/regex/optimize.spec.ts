@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import {
+  describe,
+  it,
+  expect
+} from 'vitest'
 import { toString } from './regex.js'
 import { optimizeRegex } from './optimize.js'
 

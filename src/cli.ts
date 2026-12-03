@@ -10,8 +10,8 @@ import {
 } from 'argue-cli'
 import colors from 'picocolors'
 import Table from 'easy-table'
-import type { Semver } from './index.js'
 import {
+  type Semver,
   getUserAgentRegex,
   getBrowsersList,
   mergeBrowserVersions,
@@ -177,7 +177,7 @@ if (verbose) {
       regexesTable.cell('Value', version.join('.'))
       regexesTable.newRow()
     } else {
-      let regexBrowsersVersion = ''
+      let regexBrowsersVersion: string
 
       if (minVersion) {
         regexBrowsersVersion = minVersion.filter(isFinite).join('.')

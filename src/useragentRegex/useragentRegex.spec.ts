@@ -1,4 +1,7 @@
-import { describe, it } from 'vitest'
+import {
+  describe,
+  it
+} from 'vitest'
 import { useragents } from '../../test/useragents.js'
 import {
   getUserAgentRegex,

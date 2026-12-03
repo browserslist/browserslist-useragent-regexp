@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import {
+  describe,
+  it,
+  expect
+} from 'vitest'
 import type { BrowserRegex } from '../useragent/types.js'
 import {
   toString,
@@ -90,7 +94,7 @@ describe('Versions', () => {
         )
       })
 
-      it('should apply semver to match higher version ', () => {
+      it('should apply semver to match higher version', () => {
         expect(
           toString(applyVersionsToRegex(
             'Chrome v(\\d+) (\\d+)',

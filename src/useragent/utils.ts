@@ -1,8 +1,8 @@
-import type {
-  Semver,
-  SemverCompareOptions
+import {
+  type Semver,
+  type SemverCompareOptions,
+  compareSemvers
 } from '../semver/index.js'
-import { compareSemvers } from '../semver/index.js'
 
 /**
  * Find matched versions.

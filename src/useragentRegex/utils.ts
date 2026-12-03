@@ -1,10 +1,10 @@
 import type { BrowserVersionedRegex } from '../useragent/types.js'
 import {
-  optimizeRegex,
-  toRegex,
   CapturingGroupNode,
   AstRegExpNode,
-  DisjunctionCapturingGroupNode
+  DisjunctionCapturingGroupNode,
+  optimizeRegex,
+  toRegex
 } from '../regex/index.js'
 
 /**

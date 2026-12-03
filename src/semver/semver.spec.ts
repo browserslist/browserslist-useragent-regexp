@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import {
+  describe,
+  it,
+  expect
+} from 'vitest'
 import type { Semver } from './types.js'
 import {
   semverify,
@@ -727,7 +731,7 @@ describe('Semver', () => {
       ])
     })
 
-    it('should range minor', () => {
+    it('should range major', () => {
       expect(
         rangeSemver(
           [100, 0, 0],

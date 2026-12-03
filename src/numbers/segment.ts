@@ -91,8 +91,8 @@ export function splitCommonDiff(a: number[], b: number[]): [string, number, numb
   }
 
   let common = a[0].toString()
-  let currA = 0
-  let currB = 0
+  let currA: number
+  let currB: number
   let diffA = ''
   let diffB = ''
 
