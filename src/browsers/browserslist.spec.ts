@@ -3,7 +3,15 @@ import {
   it,
   expect
 } from 'vitest'
-import { parseBrowsersList } from './browserslist.js'
+import type { Browser } from './types.js'
+import {
+  parseBrowsersList,
+  getBrowsersList
+} from './browserslist.js'
+
+function hasVersion(browsers: Browser[], family: string, major: number) {
+  return browsers.some(browser => browser.family === family && browser.version[0] === major)
+}
 
 describe('Browsers', () => {
   describe('browserslist', () => {
@@ -96,6 +104,59 @@ describe('Browsers', () => {
         ).toEqual(
           browsers
         )
+      })
+    })
+
+    describe('getBrowsersList', () => {
+      describe('unsupported', () => {
+        it('should return versions the query does not select for the browsers it names', () => {
+          const browsers = getBrowsersList({
+            browsers: ['chrome >= 85', 'not ie <= 11'],
+            unsupported: true
+          })
+
+          expect(hasVersion(browsers, 'chrome', 84)).toBe(true)
+          expect(hasVersion(browsers, 'chrome', 85)).toBe(false)
+          expect(hasVersion(browsers, 'ie', 11)).toBe(true)
+        })
+
+        it('should not return browsers the query does not talk about', () => {
+          const browsers = getBrowsersList({
+            browsers: ['chrome >= 85'],
+            unsupported: true
+          })
+
+          expect(browsers.every(browser => browser.family === 'chrome')).toBe(true)
+        })
+
+        it('should return browsers which defaults exclude as dead', () => {
+          const browsers = getBrowsersList({
+            browsers: ['defaults'],
+            unsupported: true
+          })
+
+          expect(hasVersion(browsers, 'ie', 11)).toBe(true)
+        })
+
+        it('should resolve browser aliases', () => {
+          const browsers = getBrowsersList({
+            browsers: ['chrome >= 85', 'not Explorer <= 11'],
+            unsupported: true
+          })
+
+          expect(hasVersion(browsers, 'ie', 11)).toBe(true)
+        })
+
+        it('should use desktop versions for mobile browsers with mobileToDesktop', () => {
+          const browsers = getBrowsersList({
+            browsers: ['and_chr >= 150'],
+            mobileToDesktop: true,
+            unsupported: true
+          })
+
+          expect(hasVersion(browsers, 'and_chr', 100)).toBe(true)
+          expect(hasVersion(browsers, 'and_chr', 150)).toBe(false)
+        })
       })
     })
   })

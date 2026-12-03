@@ -133,5 +133,48 @@ describe('UserAgentRegex', () => {
         expect(firefoxRegex.test(firefox(101))).toBe(false)
       })
     })
+
+    describe('unsupported', () => {
+      const chrome = (version: number) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`
+      const ie11 = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko'
+      const opera = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 OPR/120.0.0.0'
+      const bot = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'
+      const browsers = [
+        'chrome >= 85',
+        'firefox >= 76',
+        'safari >= 14.1',
+        'not ie <= 11'
+      ]
+      const regex = getUserAgentRegex({
+        browsers,
+        unsupported: true
+      })
+
+      it('should match the versions the query does not select', () => {
+        expect(regex.test(chrome(84))).toBe(true)
+        expect(regex.test(ie11)).toBe(true)
+      })
+
+      it('should not match the versions the query selects and newer ones', () => {
+        expect(regex.test(chrome(85))).toBe(false)
+        expect(regex.test(chrome(300))).toBe(false)
+      })
+
+      it('should not match browsers the query does not talk about', () => {
+        expect(regex.test(opera)).toBe(false)
+        expect(regex.test(bot)).toBe(false)
+      })
+
+      it('should ignore allowHigherVersions', () => {
+        const regexWithHigherVersions = getUserAgentRegex({
+          browsers,
+          unsupported: true,
+          allowHigherVersions: true
+        })
+
+        expect(regexWithHigherVersions.test(chrome(84))).toBe(true)
+        expect(regexWithHigherVersions.test(chrome(85))).toBe(false)
+      })
+    })
   })
 }, 5 * 60 * 1000)
