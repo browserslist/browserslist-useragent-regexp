@@ -49,11 +49,15 @@ export function applyVersionsToRegex(
   versions: RangedSemver[],
   options: SemverCompareOptions
 ) {
-  const { allowHigherVersions } = options
+  const {
+    allowHigherVersions,
+    allowVersionsGap
+  } = options
   const regexAst = parseRegex(regex)
-  const finalVersions = allowHigherVersions && versions.length
+  const finalVersions = allowHigherVersions && !allowVersionsGap && versions.length
     ? [versions[0]]
     : versions
+  const lastVersionIndex = finalVersions.length - 1
   const maxRequiredPartsCount = finalVersions.reduce(
     (maxRequiredPartsCount, version) => Math.max(
       maxRequiredPartsCount,
@@ -64,7 +68,11 @@ export function applyVersionsToRegex(
   const numberPatternsPart = getNumberPatternsPart(regexAst, maxRequiredPartsCount)
   const versionsPart = DisjunctionCapturingGroupNode(
     ...finalVersions.map(
-      version => rangedSemverToRegex(version, options)
+      // Only the newest range is open to higher versions, so the gaps between ranges stay unmatched
+      (version, i) => rangedSemverToRegex(version, {
+        ...options,
+        allowHigherVersions: allowHigherVersions && i === lastVersionIndex
+      })
         .map(parts => replaceNumberPatterns(
           AlternativeNode(clone(numberPatternsPart)),
           parts,
