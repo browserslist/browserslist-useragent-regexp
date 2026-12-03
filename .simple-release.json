@@ -1,5 +1,5 @@
 {
-  "project": "@simple-release/pnpm#PnpmProject",
+  "project": "@simple-release/pnpm@4.0.0#PnpmProject",
   "releaser": {
     "verbose": true
   },
