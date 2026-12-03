@@ -26,3 +26,16 @@ build
 
 # Env files
 .env
+
+# IDE files
+.idea
+.vscode
+
+# Temporary files
+tmp
+
+# Staff
+.vite*
+.codex
+.claude
+.agents
