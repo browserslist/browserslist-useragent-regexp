@@ -21,7 +21,7 @@
     "regexp"
   ],
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=22"
   },
   "bin": {
     "browserslist-useragent-regexp": "./dist/cli.js",
@@ -61,7 +61,7 @@
     "browserslist": ">=4.0.0"
   },
   "dependencies": {
-    "argue-cli": "^2.1.0",
+    "argue-cli": "^3.2.1",
     "easy-table": "^1.2.0",
     "picocolors": "^1.0.0",
     "regexp-tree": "^0.1.24",

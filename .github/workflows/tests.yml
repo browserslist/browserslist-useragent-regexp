@@ -46,7 +46,13 @@ jobs:
         run: pnpm lint
   unit:
     runs-on: ubuntu-latest
-    name: unit
+    name: unit (${{ matrix.node-version || '.tool-versions' }})
+    strategy:
+      matrix:
+        # The least Node.js the package declares, and the one the repository is developed on
+        include:
+          - node-version: 22
+          - node-version-file: .tool-versions
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,15 +63,17 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .tool-versions
+          node-version: ${{ matrix.node-version }}
+          node-version-file: ${{ matrix.node-version-file }}
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install
       - name: Run tests
         run: pnpm test:unit
+      # One upload per commit, from the leg of the version the repository is developed on
       - name: Collect coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        if: success()
+        if: success() && matrix.node-version-file
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
