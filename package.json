@@ -64,7 +64,7 @@
     "easy-table": "^1.2.0",
     "picocolors": "^1.0.0",
     "regexp-tree": "^0.1.24",
-    "ua-regexes-lite": "^1.2.1"
+    "ua-regexes-lite": "^1.3.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
