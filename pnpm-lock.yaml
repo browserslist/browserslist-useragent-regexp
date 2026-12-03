@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       argue-cli:
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^3.2.1
+        version: 3.2.1
       easy-table:
         specifier: ^1.2.0
         version: 1.2.0
@@ -1055,10 +1055,6 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
-
-  argue-cli@2.1.0:
-    resolution: {integrity: sha512-dgojXfc4SiqmNwe38PnbT3zJasrz7g62dLAPD+VFT5RJb8W7LGRqw2IFd2ES+plnhsp4HYNJmFqMU1tCThdCww==}
-    engines: {node: '>=14.0.0'}
 
   argue-cli@3.2.1:
     resolution: {integrity: sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw==}
@@ -3914,8 +3910,6 @@ snapshots:
   are-docs-informative@0.0.2: {}
 
   argparse@2.0.1: {}
-
-  argue-cli@2.1.0: {}
 
   argue-cli@3.2.1: {}
 
