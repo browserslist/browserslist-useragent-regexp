@@ -49,9 +49,9 @@
     "lint": "oxlint",
     "test:unit": "vitest run --coverage",
     "test:unit:watch": "vitest watch",
-    "test:types": "tsc -p tsconfig.build.json --noEmit",
+    "test:types": "tsc --noEmit",
     "test:size": "size-limit",
-    "test": "run -p lint test:unit",
+    "test": "run -p lint test:unit test:types",
     "build:demo": "mkdir -p docs && node examples/buildDemo > docs/index.html && cp docs/index.html docs/demo.html && cp -R examples/demojs/ docs/demojs/",
     "commit": "cz",
     "updateGitHooks": "simple-git-hooks"
@@ -85,7 +85,7 @@
     "oxlint-tsgolint": "^7.0.2009",
     "simple-git-hooks": "^2.8.1",
     "size-limit": "^14.3.0",
-    "typescript": "^5.8.3",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
