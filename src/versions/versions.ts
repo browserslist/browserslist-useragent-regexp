@@ -7,17 +7,17 @@ import type {
   BrowserRegex,
   BrowserVersionedRegex
 } from '../useragent/types.js'
-import { clone } from '../utils/index.js'
 import type {
   RangedSemver,
   SemverCompareOptions
 } from '../semver/index.js'
+import { clone } from '../utils/index.js'
 import { getRequiredSemverPartsCount } from '../semver/index.js'
 import { versionsListToRanges } from '../browsers/index.js'
 import {
-  parseRegex,
   AlternativeNode,
   DisjunctionCapturingGroupNode,
+  parseRegex,
   visitors
 } from '../regex/index.js'
 import {

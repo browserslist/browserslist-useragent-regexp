@@ -23,8 +23,8 @@ export function semverify(version: SemverLike): Semver | null {
     ]
   }
 
-  let versionPart: number | string = null
-  let semverPart: number = null
+  let versionPart: number | string
+  let semverPart: number
   const semver: Semver = [
     0,
     0,

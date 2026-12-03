@@ -11,12 +11,12 @@ import type {
   SemverCompareOptions
 } from '../semver/index.js'
 import {
+  NumberPatternNode,
+  NumberCharsNode,
   parseRegex,
   isNumberPatternNode,
   isExpressionNode,
-  visitors,
-  NumberPatternNode,
-  NumberCharsNode
+  visitors
 } from '../regex/index.js'
 import { rangeToRegex } from '../numbers/index.js'
 

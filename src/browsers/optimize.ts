@@ -1,8 +1,8 @@
-import type {
-  Semver,
-  RangedSemver
+import {
+  type Semver,
+  type RangedSemver,
+  SemverPart
 } from '../semver/index.js'
-import { SemverPart } from '../semver/index.js'
 import { compareArrays } from '../utils/index.js'
 import type {
   Browser,
@@ -39,7 +39,7 @@ export function mergeBrowserVersions(browsers: Browser[]) {
 
   merge.forEach((versions) => {
     versions.sort((a, b) => {
-      for (const i in a) {
+      for (let i = 0; i < a.length; i++) {
         if (a[i] !== b[i]) {
           return a[i] - b[i]
         }
@@ -64,7 +64,7 @@ export function versionsListToRanges(versions: Semver[]) {
 
   const max = versions.length + 1
   const ranges: RangedSemver[] = []
-  let prev: number[] = null
+  let prev: number[]
   let current: number[] = versions[0]
   let major: number | number[] = [current[SemverPart.Major]]
   let minor: number | number[] = [current[SemverPart.Minor]]
