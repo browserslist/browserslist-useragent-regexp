@@ -1,7 +1,7 @@
 [
   {
     "path": "dist/index.js",
-    "limit": "6.75 kB"
+    "limit": "6.7 kB"
   },
   {
     "path": "dist/cli.js",

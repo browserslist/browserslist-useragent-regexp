@@ -21,8 +21,8 @@ export type RangedSemver = [
 
 export type SemverLike = string | (number | string)[]
 
-export enum SemverPart {
-  Major = 0,
-  Minor,
-  Patch
-}
+export const SemverPart = {
+  Major: 0,
+  Minor: 1,
+  Patch: 2
+} as const

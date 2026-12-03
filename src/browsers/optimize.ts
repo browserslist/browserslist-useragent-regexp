@@ -69,13 +69,13 @@ export function versionsListToRanges(versions: Semver[]) {
   let major: number | number[] = [current[SemverPart.Major]]
   let minor: number | number[] = [current[SemverPart.Minor]]
   let patch: number | number[] = [current[SemverPart.Patch]]
-  let part: SemverPart = null
+  let part: number = null
 
   for (let i = 1; i < max; i++) {
     prev = versions[i - 1]
     current = versions[i] || []
 
-    for (let p = SemverPart.Major; p <= SemverPart.Patch; p++) {
+    for (let p: number = SemverPart.Major; p <= SemverPart.Patch; p++) {
       if ((p === part || part === null)
         && prev[p] + 1 === current[p]
         && compareArrays(prev, current, p + 1)
