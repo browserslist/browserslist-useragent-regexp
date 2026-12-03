@@ -5,14 +5,12 @@ on:
   push:
     branches:
       - master
-permissions:
-  id-token: write
-  contents: write
-  pull-requests: write
 jobs:
   check:
     runs-on: ubuntu-latest
     name: Context check
+    permissions:
+      contents: read
     outputs:
       continue: ${{ steps.check.outputs.continue }}
       workflow: ${{ steps.check.outputs.workflow }}
@@ -30,6 +28,9 @@ jobs:
     name: Pull request
     needs: check
     if: needs.check.outputs.workflow == 'pull-request'
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,6 +44,11 @@ jobs:
     name: Release
     needs: check
     if: needs.check.outputs.workflow == 'release'
+    # Trusted publishing: npm exchanges the OIDC token of this workflow file for a publish token,
+    # so the publisher registered on npmjs.com is bound to release.yml — keep the file name.
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +61,6 @@ jobs:
         with:
           node-version-file: .tool-versions
           cache: 'pnpm'
-          registry-url: 'https://registry.npmjs.org'
       - name: Install dependencies
         run: pnpm install
       - name: Release
