@@ -70,8 +70,26 @@ export function isExpressionNode(node: AstNode): node is Expression {
 }
 
 /**
+ * Get RegExp from string with regex literal or pattern.
+ * @param regex - Regex literal or pattern.
+ * @returns RegExp.
+ */
+function stringToRegex(regex: string) {
+  const literal = /^\/([\s\S]*)\/([a-z]*)$/.exec(regex)
+
+  // String with slashes around which is not a valid literal is a pattern
+  if (literal) {
+    try {
+      return new RegExp(literal[1], literal[2])
+    } catch {}
+  }
+
+  return new RegExp(regex)
+}
+
+/**
  * Parse regex from string or regex.
- * @param regex - Target regex or string.
+ * @param regex - Target regex, regex literal or pattern.
  * @returns Parsed regex.
  */
 export function parseRegex(regex: string | RegExp | AstRegExp): AstRegExp
@@ -80,7 +98,7 @@ export function parseRegex<T extends AstNode>(regex: T): T
 
 export function parseRegex(regex: string | RegExp | AstNode) {
   return typeof regex === 'string'
-    ? RegexpTree.parse(regex.replace(/^([^/])/, '/$1').replace(/([^/])$/, '$1/'))
+    ? RegexpTree.parse(stringToRegex(regex))
     : regex instanceof RegExp
       ? RegexpTree.parse(regex)
       : regex

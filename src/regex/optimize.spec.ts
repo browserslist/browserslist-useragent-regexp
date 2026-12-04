@@ -92,6 +92,14 @@ describe('Regex', () => {
         '/[.[]/'
       )
     })
+
+    it('should keep regex flags', () => {
+      expect(
+        toString(optimizeRegex(/chrome/i))
+      ).toBe(
+        '/chrome/i'
+      )
+    })
   })
 
   describe('optimizeSegmentNumberPatterns', () => {
