@@ -26,7 +26,6 @@ import {
   getNumberPatternsPart,
   replaceNumberPatterns,
   rangedSemverToRegex,
-  nestOptionalVersionParts,
   toOptionalGroup,
   requireNonZeroVersionParts,
   boundVersionEnd
@@ -71,9 +70,6 @@ export function applyVersionsToRegex(
     ),
     1
   )
-
-  nestOptionalVersionParts(regexAst)
-
   const numberPatternsPart = getNumberPatternsPart(regexAst, maxRequiredPartsCount)
   const topExpressions = regexAst.type !== 'RegExp'
     ? []

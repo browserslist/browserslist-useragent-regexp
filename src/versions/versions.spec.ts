@@ -146,7 +146,7 @@ describe('Versions', () => {
 
       it('should not match longer version at the end of regex', () => {
         const regex = toRegex(applyVersionsToRegex(
-          /MQQBrowser\/(\d+)(\.(\d+)|)(\.(\d+)|)/,
+          /MQQBrowser\/(\d+)(\.(\d+)(\.(\d+)|)|)/,
           [
             [
               14,
@@ -166,7 +166,7 @@ describe('Versions', () => {
 
       it('should match absent version part as zero', () => {
         const regex = toRegex(applyVersionsToRegex(
-          /Android (\d+)(\.(\d+)|)(\.(\d+)|)/,
+          /Android (\d+)(\.(\d+)(\.(\d+)|)|)/,
           [
             [
               4,
@@ -209,7 +209,7 @@ describe('Versions', () => {
 
       it('should not take digits of absent version part for the next part', () => {
         const regex = toRegex(applyVersionsToRegex(
-          /Android (\d+)(\.(\d+)|)(\.(\d+)|)/,
+          /Android (\d+)(\.(\d+)(\.(\d+)|)|)/,
           [
             [
               4,

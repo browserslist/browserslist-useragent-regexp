@@ -278,44 +278,6 @@ export function toOptionalGroup(node: Expression): [CapturingGroup, Expression[]
 }
 
 /**
- * Check expressions whether have number patterns.
- * @param expressions - Expressions to check.
- * @returns Have number patterns or not.
- */
-function hasNumberPatterns(expressions: Expression[]) {
-  return expressions.some(node => getNumberPatternsCount(node) > 0)
-}
-
-/**
- * Nest optional version parts with the same separator,
- * so digits of the skipped part can't be taken by the next one:
- * `(\.(\d+)|)(\.(\d+)|)` becomes `(\.(\d+)(\.(\d+)|)|)`.
- * @param regexAst - Target regex AST.
- */
-export function nestOptionalVersionParts(regexAst: AstNode) {
-  if (regexAst.type !== 'RegExp' || regexAst.body?.type !== 'Alternative') {
-    return
-  }
-
-  const { expressions } = regexAst.body
-
-  for (let i = expressions.length - 2; i >= 0; i--) {
-    const group = toOptionalGroup(expressions[i])
-    const nextGroup = toOptionalGroup(expressions[i + 1])
-
-    if (group && nextGroup
-      && hasNumberPatterns(group[1])
-      && hasNumberPatterns(nextGroup[1])
-      && !isNumberPatternNode(group[1][0])
-      && toString(group[1][0]) === toString(nextGroup[1][0])
-    ) {
-      group[1].push(nextGroup[0])
-      expressions.splice(i, 2, group[0])
-    }
-  }
-}
-
-/**
  * Check version part whether can be zero.
  * @param part - Version part.
  * @returns Can be zero or not.
