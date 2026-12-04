@@ -143,6 +143,16 @@ describe('Versions', () => {
           '/__(\\d+)__(\\d+)__(\\d+)/'
         )
       })
+
+      it('should group numbers under quantifiers', () => {
+        expect(
+          toString(replaceNumberPatterns('__(\\d+)?', [
+            AlternativeNode(SimpleCharNode('1'), SimpleCharNode('4'))
+          ]))
+        ).toBe(
+          '/__(14)?/'
+        )
+      })
     })
 
     describe('getNumberPatternsPart', () => {
@@ -505,6 +515,18 @@ describe('Versions', () => {
           toString(regexAst)
         ).toBe(
           '/Android (\\d+)(\\.(\\d+)(\\.(\\d+)|)|)/'
+        )
+      })
+
+      it('should nest optional version parts in groups', () => {
+        const regexAst = parseRegex(/Foo(\/(\d+)(\.(\d+)|)(\.(\d+)|)|)/)
+
+        nestOptionalVersionParts(regexAst)
+
+        expect(
+          toString(regexAst)
+        ).toBe(
+          '/Foo(\\/(\\d+)(\\.(\\d+)(\\.(\\d+)|)|)|)/'
         )
       })
     })

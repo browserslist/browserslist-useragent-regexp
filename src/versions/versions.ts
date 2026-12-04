@@ -24,9 +24,11 @@ import {
   type VersionBound,
   NotDigitOrEndNode,
   getNumberPatternsPart,
+  groupQuantifiedNode,
   replaceNumberPatterns,
   rangedSemverToRegex,
   nestOptionalVersionParts,
+  liftNumberPatternsPart,
   toOptionalGroup,
   requireNonZeroVersionParts,
   boundVersionEnd
@@ -74,12 +76,15 @@ export function applyVersionsToRegex(
 
   nestOptionalVersionParts(regexAst)
 
-  const numberPatternsPart = getNumberPatternsPart(regexAst, maxRequiredPartsCount)
   const topExpressions = regexAst.type !== 'RegExp'
     ? []
     : regexAst.body?.type === 'Alternative'
       ? regexAst.body.expressions
       : [regexAst.body]
+  const numberPatternsPart = liftNumberPatternsPart(
+    getNumberPatternsPart(regexAst, maxRequiredPartsCount),
+    topExpressions
+  )
   const versionIndex = topExpressions.indexOf(numberPatternsPart[0])
   // Version at the end of regex needs a bound, so it is not a prefix of other version
   const isVersionAtEnd = versionIndex !== -1 && topExpressions
@@ -151,7 +156,7 @@ export function applyVersionsToRegex(
 
       if (nodePath.node === numberPatternsPart[0]) {
         if (numberPatternsPart.length === 1) {
-          nodePath.replace(versionsPart)
+          nodePath.replace(groupQuantifiedNode(nodePath.parent, versionsPart))
         } else {
           nodePath.remove()
         }

@@ -223,6 +223,102 @@ describe('Versions', () => {
         expect(regex.test('Android 4.0.3;')).toBe(true)
         expect(regex.test('Android 4.3;')).toBe(false)
       })
+
+      it('should require optional version which can\'t be zero', () => {
+        expect(
+          toString(applyVersionsToRegex(
+            /a(\d+)?b/,
+            [
+              [
+                14,
+                0,
+                0
+              ]
+            ],
+            {
+              ignorePatch: true
+            }
+          ))
+        ).toBe(
+          '/a14b/'
+        )
+      })
+
+      it('should bound version in optional group at the end of regex', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Foo(\/(\d+)|)/,
+          [
+            [
+              14,
+              0,
+              0
+            ]
+          ],
+          {
+            ignorePatch: true
+          }
+        ))
+
+        expect(regex.test('Foo/14')).toBe(true)
+        expect(regex.test('Foo/140')).toBe(false)
+        expect(regex.test('Foo')).toBe(false)
+      })
+
+      it('should bound version in group at the end of regex', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Foo(\/(\d+)\.(\d+))/,
+          [
+            [
+              14,
+              2,
+              0
+            ]
+          ],
+          {
+            ignorePatch: true
+          }
+        ))
+
+        expect(regex.test('Foo/14.2')).toBe(true)
+        expect(regex.test('Foo/14.25')).toBe(false)
+      })
+
+      it('should not take digits of absent version part in group for the next part', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Foo(\/(\d+)(\.(\d+)|)(\.(\d+)|)|)/,
+          [
+            [
+              4,
+              0,
+              3
+            ]
+          ],
+          {}
+        ))
+
+        expect(regex.test('Foo/4.0.3')).toBe(true)
+        expect(regex.test('Foo/4.3')).toBe(false)
+      })
+
+      it('should group version under quantifier', () => {
+        expect(
+          toString(applyVersionsToRegex(
+            /a(\d+)*/,
+            [
+              [
+                14,
+                0,
+                0
+              ]
+            ],
+            {
+              ignorePatch: true
+            }
+          ))
+        ).toBe(
+          '/a(14)*/'
+        )
+      })
     })
 
     describe('applyVersionsToRegexes', () => {

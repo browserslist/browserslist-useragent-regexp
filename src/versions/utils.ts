@@ -1,6 +1,7 @@
 import type {
   AstRegExp,
   AstNode,
+  Alternative,
   CapturingGroup,
   Expression
 } from 'regexp-tree/ast'
@@ -51,6 +52,40 @@ export function getNumberPatternsCount(regex: string | RegExp | AstNode) {
 }
 
 /**
+ * Check node whether contains one of the given nodes.
+ * @param node - Node to check.
+ * @param targets - Nodes to find.
+ * @returns Contains or not.
+ */
+function hasNodes(node: AstNode, targets: AstNode[]) {
+  let found = false
+
+  RegexpTree.traverse(node, visitors({
+    every({ node: child }) {
+      found ||= targets.includes(child)
+
+      return !found
+    }
+  }))
+
+  return found
+}
+
+/**
+ * Group node, which is put under quantifier, if it is not a single item,
+ * so the quantifier applies to the whole node: `(14)?`, not `14?`.
+ * @param parent - Parent of the place.
+ * @param node - Node to put.
+ * @returns Node to put.
+ */
+export function groupQuantifiedNode(parent: AstNode | null, node: Expression) {
+  return parent?.type === 'Repetition'
+    && (node.type === 'Alternative' || node.type === 'Disjunction' || node.type === 'Repetition')
+    ? CapturingGroupNode(node)
+    : node
+}
+
+/**
  * Replace number patterns.
  * @param regex - Target regex.
  * @param numbers - Number patterns to paste.
@@ -88,7 +123,7 @@ export function replaceNumberPatterns(
         if (regexAst === nodePath.node) {
           regexAst = numbersToReplace.shift()
         } else {
-          nodePath.replace(numbersToReplace.shift())
+          nodePath.replace(groupQuantifiedNode(nodePath.parent, numbersToReplace.shift()))
         }
 
         return false
@@ -241,9 +276,10 @@ export function rangedSemverToRegex(rangedVersion: RangedSemver, options: Semver
 /**
  * Get optional group, `(X|)`, `(|X)` or `X?`, as new `(X|)` group.
  * @param node - Node to check.
+ * @param parts - Version parts, which are kept whole.
  * @returns New group and its expressions, which are shared with the node, or null if node is not optional.
  */
-export function toOptionalGroup(node: Expression): [CapturingGroup, Expression[]] | null {
+export function toOptionalGroup(node: Expression, parts: Expression[] = []): [CapturingGroup, Expression[]] | null {
   let expression: Expression | null
 
   if (node.type === 'Group' && node.expression?.type === 'Disjunction'
@@ -251,14 +287,16 @@ export function toOptionalGroup(node: Expression): [CapturingGroup, Expression[]
   ) {
     expression = node.expression.left || node.expression.right
   } else if (node.type === 'Repetition' && node.quantifier.kind === '?') {
-    expression = node.expression.type === 'Group' && !isNumberPatternNode(node.expression)
+    expression = node.expression.type === 'Group'
+      && !isNumberPatternNode(node.expression)
+      && !parts.includes(node.expression)
       ? node.expression.expression
       : node.expression
   } else {
     return null
   }
 
-  const expressions = expression?.type === 'Alternative'
+  const expressions = expression?.type === 'Alternative' && !parts.includes(expression)
     ? expression.expressions
     : expression
       ? [expression]
@@ -293,26 +331,75 @@ function hasNumberPatterns(expressions: Expression[]) {
  * @param regexAst - Target regex AST.
  */
 export function nestOptionalVersionParts(regexAst: AstNode) {
-  if (regexAst.type !== 'RegExp' || regexAst.body?.type !== 'Alternative') {
-    return
-  }
+  const alternatives: Alternative[] = []
 
-  const { expressions } = regexAst.body
-
-  for (let i = expressions.length - 2; i >= 0; i--) {
-    const group = toOptionalGroup(expressions[i])
-    const nextGroup = toOptionalGroup(expressions[i + 1])
-
-    if (group && nextGroup
-      && hasNumberPatterns(group[1])
-      && hasNumberPatterns(nextGroup[1])
-      && !isNumberPatternNode(group[1][0])
-      && toString(group[1][0]) === toString(nextGroup[1][0])
-    ) {
-      group[1].push(nextGroup[0])
-      expressions.splice(i, 2, group[0])
+  // Version can be in a group
+  RegexpTree.traverse(regexAst, {
+    Alternative({ node }) {
+      alternatives.push(node as Alternative)
     }
+  })
+
+  alternatives.forEach(({ expressions }) => {
+    for (let i = expressions.length - 2; i >= 0; i--) {
+      const group = toOptionalGroup(expressions[i])
+      const nextGroup = toOptionalGroup(expressions[i + 1])
+
+      if (group && nextGroup
+        && hasNumberPatterns(group[1])
+        && hasNumberPatterns(nextGroup[1])
+        && !isNumberPatternNode(group[1][0])
+        && toString(group[1][0]) === toString(nextGroup[1][0])
+      ) {
+        group[1].push(nextGroup[0])
+        expressions.splice(i, 2, group[0])
+      }
+    }
+  })
+}
+
+/**
+ * Get expressions of required group with one alternative, which has version parts.
+ * @param node - Node to check.
+ * @param parts - Version parts.
+ * @returns Group expressions or null.
+ */
+function getVersionGroupExpressions(node: Expression, parts: Expression[]) {
+  if (node.type !== 'Group' || !node.expression || node.expression.type === 'Disjunction'
+    || !hasNodes(node, parts)
+  ) {
+    return null
   }
+
+  return node.expression.type === 'Alternative' && !parts.includes(node.expression)
+    ? node.expression.expressions
+    : [node.expression]
+}
+
+/**
+ * Version in group or under `?` at the top of regex is taken with the group,
+ * so absent version parts and the end of version are handled the same way as at the top:
+ * `Foo(\/(\d+)|)` has version part `(\/(\d+)|)`.
+ * @param numberPatternsPart - Regex part with number patterns.
+ * @param topExpressions - Top level expressions of regex.
+ * @returns Regex part with version.
+ */
+export function liftNumberPatternsPart(numberPatternsPart: Expression[], topExpressions: Expression[]) {
+  const [first] = numberPatternsPart
+
+  if (!first || topExpressions.includes(first)) {
+    return numberPatternsPart
+  }
+
+  const container = topExpressions.find(node => hasNodes(node, [first]))
+  const isWrapper = container && (
+    container.type === 'Group' && container.expression?.type !== 'Disjunction'
+    || toOptionalGroup(container)
+  )
+
+  return isWrapper
+    ? [container]
+    : numberPatternsPart
 }
 
 /**
@@ -345,7 +432,16 @@ export function requireNonZeroVersionParts(expressions: Expression[], parts: Exp
 
   for (let i = 0; i < expressions.length; i++) {
     const node = expressions[i]
-    const group = !parts.includes(node) && toOptionalGroup(node)
+    const groupExpressions = !parts.includes(node) && getVersionGroupExpressions(node, parts)
+
+    if (groupExpressions) {
+      // Required group around version parts doesn't change what matches
+      expressions.splice(i, 1, ...groupExpressions)
+      i--
+      continue
+    }
+
+    const group = !parts.includes(node) && toOptionalGroup(node, parts)
 
     if (!group) {
       if (parts.includes(node) && !canBeZero(node)) {
@@ -375,7 +471,7 @@ function hasExactVersionParts(expressions: Expression[], parts: Expression[]): b
       return !isAnyNumberNode(node)
     }
 
-    const group = toOptionalGroup(node)
+    const group = toOptionalGroup(node, parts)
 
     return group !== null && hasExactVersionParts(group[1], parts)
   })
@@ -488,7 +584,7 @@ function boundOptionalVersionPart(expressions: Expression[], parts: Expression[]
 export function boundVersionEnd(expressions: Expression[], parts: Expression[], isOpen: boolean): VersionBound {
   let lastIndex = expressions.length - 1
   let group = lastIndex >= 0
-    ? toOptionalGroup(expressions[lastIndex])
+    ? toOptionalGroup(expressions[lastIndex], parts)
     : null
 
   // Optional parts which match any number don't matter at the end
@@ -496,7 +592,7 @@ export function boundVersionEnd(expressions: Expression[], parts: Expression[], 
     expressions.pop()
     lastIndex--
     group = lastIndex >= 0
-      ? toOptionalGroup(expressions[lastIndex])
+      ? toOptionalGroup(expressions[lastIndex], parts)
       : null
   }
 
