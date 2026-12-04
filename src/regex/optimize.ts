@@ -3,6 +3,7 @@ import type {
   AstNode,
   Expression
 } from 'regexp-tree/ast'
+import type { TransformResult } from 'regexp-tree'
 import RegexpTree from 'regexp-tree'
 import {
   isCharNode,
@@ -10,6 +11,22 @@ import {
   parseRegex,
   toString
 } from './regex.js'
+
+/**
+ * regexp-tree types miss the blacklist argument.
+ */
+const regexpTreeOptimize = RegexpTree.optimize as (
+  regexp: AstRegExp,
+  whitelist?: string[],
+  options?: {
+    blacklist?: string[]
+  }
+) => TransformResult<AstRegExp>
+/**
+ * `combineRepeatingPatterns` makes some parts longer, like `11` into `1{2}` and `\d\d` into `\d{2}`,
+ * because regexp-tree keeps a transform when the whole regex gets shorter.
+ */
+const regexpTreeBlacklist = ['combineRepeatingPatterns']
 
 /**
  * Optimize regex.
@@ -21,7 +38,9 @@ export function optimizeRegex<T extends AstNode>(regex: T): T
 
 export function optimizeRegex(regex: string | RegExp | AstNode) {
   // Optimization requires filled codePoints
-  const regexAst = RegexpTree.optimize(parseRegex(toString(regex))).getAST()
+  const regexAst = regexpTreeOptimize(parseRegex(toString(regex)), undefined, {
+    blacklist: regexpTreeBlacklist
+  }).getAST()
 
   RegexpTree.traverse(regexAst, {
     Group(nodePath) {
