@@ -243,6 +243,23 @@ compileRegex(regexes) // the same as getUserAgentRegex(options)
 | getPreUserAgentRegexes(options) | Runs the steps up to `applyVersionsToRegexes` at once, applying the default options. |
 | defaultOptions | Default values of the [options](#options). |
 
+## Bots
+
+The regex detects browsers, not bots. Crawlers with a current Chrome in the user agent, like Googlebot, match it, while many others don't: Bingbot, YandexBot, link preview bots. If you redirect browsers that don't match, check for bots first, for example with [isbot](https://github.com/omrilotan/isbot):
+
+```js
+import { isbot } from 'isbot'
+import supportedBrowsers from './supportedBrowsers.js'
+
+if (!isbot(navigator.userAgent) && !supportedBrowsers.test(navigator.userAgent)) {
+  location.href = '/old-browser.html'
+}
+```
+
+## WebViews
+
+WebViews on iPadOS and macOS send a user agent without a browser version, like `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)`: Apple froze both the macOS and the WebKit versions in it. The regex can't match such a user agent by version, so it doesn't match it. In your own app you can add the version to the WebView's user agent, for example with `applicationNameForUserAgent` of `WKWebViewConfiguration`.
+
 ## Other
 
 - [Supported browsers](https://github.com/browserslist/browserslist-useragent#supported-browsers)
