@@ -133,6 +133,7 @@ pnpm bluare [query] [...options]
 | &#x2011;&#x2011;ignorePatch | Ignore differences in patch browser numbers. | `true` |
 | &#x2011;&#x2011;ignoreMinor | Ignore differences in minor browser versions. | `false` |
 | &#x2011;&#x2011;allowHigherVersions | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. | `false` |
+| &#x2011;&#x2011;allowVersionsGap | With `--allowHigherVersions`, match higher versions only above the newest requested one, so versions between the requested ones don't match. | `false` |
 | &#x2011;&#x2011;allowZeroSubversions | Ignore match of patch or patch and minor, if they are 0. | `false` |
 
 ## JS API
@@ -188,6 +189,7 @@ Returns an array of [regex info objects](#regex-info-object).
 | ignorePatch | `boolean` | `true` | Ignore differences in patch browser numbers. |
 | ignoreMinor | `boolean` | `false` | Ignore differences in minor browser versions. |
 | allowHigherVersions | `boolean` | `false` | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. |
+| allowVersionsGap | `boolean` | `false` | With `allowHigherVersions`, match higher versions only above the newest requested one, so versions between the requested ones don't match. |
 | allowZeroSubversions | `boolean` | `false` | Ignore match of patch or patch and minor, if they are 0. |
 
 Any of the [`browserslist` API options](https://github.com/browserslist/browserslist#js-api) may also be provided, for example `path` or `env`.

@@ -40,6 +40,7 @@ const {
   option('ignorePatch', Boolean),
   option('ignoreMinor', Boolean),
   option('allowHigherVersions', Boolean),
+  option('allowVersionsGap', Boolean),
   option('allowZeroSubversions', Boolean)
 )
 
@@ -79,6 +80,15 @@ if (help) {
     'Description',
     'For all the browsers in the browserslist query,'
     + ' return a match if the user agent version is equal to or higher than the one specified in browserslist.'
+  )
+  optionsTable.cell('Default', 'false')
+  optionsTable.newRow()
+
+  optionsTable.cell('Option', '--allowVersionsGap')
+  optionsTable.cell(
+    'Description',
+    'With --allowHigherVersions, match higher versions only above the newest requested one,'
+    + ' so versions between the requested ones don\'t match.'
   )
   optionsTable.cell('Default', 'false')
   optionsTable.newRow()

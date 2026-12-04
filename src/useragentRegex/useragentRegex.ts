@@ -15,7 +15,8 @@ export const defaultOptions = {
   ignoreMinor: false,
   ignorePatch: true,
   allowZeroSubversions: false,
-  allowHigherVersions: false
+  allowHigherVersions: false,
+  allowVersionsGap: false
 } as const satisfies Required<SemverCompareOptions>
 
 /**

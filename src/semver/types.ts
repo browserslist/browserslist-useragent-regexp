@@ -3,6 +3,7 @@ export interface SemverCompareOptions {
   ignorePatch?: boolean
   allowZeroSubversions?: boolean
   allowHigherVersions?: boolean
+  allowVersionsGap?: boolean
 }
 
 export type Semver = [

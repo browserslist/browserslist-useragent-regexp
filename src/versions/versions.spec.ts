@@ -115,6 +115,34 @@ describe('Versions', () => {
           '/Chrome v(8 ([2-9]|\\d{2,})|(9|\\d{2,}) \\d+)/'
         )
       })
+
+      it('should match higher versions only above the newest range when versions gap is allowed', () => {
+        expect(
+          toString(applyVersionsToRegex(
+            'Chrome v(\\d+) (\\d+)',
+            [
+              [
+                8,
+                2,
+                0
+              ],
+              [
+                10,
+                0,
+                0
+              ]
+            ],
+            {
+              ignorePatch: true,
+              allowZeroSubversions: true,
+              allowHigherVersions: true,
+              allowVersionsGap: true
+            }
+          ))
+        ).toBe(
+          '/Chrome v(8 2|([1-9]\\d|\\d{3,}) \\d+)/'
+        )
+      })
     })
 
     describe('applyVersionsToRegexes', () => {
