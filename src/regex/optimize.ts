@@ -12,6 +12,23 @@ import {
 } from './regex.js'
 
 /**
+ * Check regex whether has backreferences.
+ * @param regexAst - Regex AST to check.
+ * @returns Has backreferences or not.
+ */
+function hasBackreferences(regexAst: AstNode) {
+  let found = false
+
+  RegexpTree.traverse(regexAst, {
+    Backreference() {
+      found = true
+    }
+  })
+
+  return found
+}
+
+/**
  * Optimize regex.
  * @param regex - Regex to optimize.
  * @returns Optimized regex string.
@@ -22,6 +39,11 @@ export function optimizeRegex<T extends AstNode>(regex: T): T
 export function optimizeRegex(regex: string | RegExp | AstNode) {
   // Optimization requires filled codePoints
   const regexAst = RegexpTree.optimize(parseRegex(toString(regex))).getAST()
+
+  // Groups stay as is, because backreferences refer to them by numbers and names
+  if (hasBackreferences(regexAst)) {
+    return regexAst
+  }
 
   RegexpTree.traverse(regexAst, {
     Group(nodePath) {

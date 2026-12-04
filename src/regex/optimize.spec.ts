@@ -93,6 +93,22 @@ describe('Regex', () => {
       )
     })
 
+    it('should keep groups if regex has backreferences', () => {
+      expect(
+        toString(optimizeRegex('(?:ab)+(c)\\1'))
+      ).toBe(
+        '/(?:ab)+(c)\\1/'
+      )
+    })
+
+    it('should keep groups if regex has named backreferences', () => {
+      expect(
+        toString(optimizeRegex('(?<n>a)\\k<n>b'))
+      ).toBe(
+        '/(?<n>a)\\k<n>b/'
+      )
+    })
+
     it('should keep regex flags', () => {
       expect(
         toString(optimizeRegex(/chrome/i))
