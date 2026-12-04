@@ -1,6 +1,7 @@
 import type {
   AstRegExp,
   AstNode,
+  CapturingGroup,
   Expression
 } from 'regexp-tree/ast'
 import type { NodePath } from 'regexp-tree'
@@ -10,10 +11,19 @@ import type {
   RangedSemver,
   SemverCompareOptions
 } from '../semver/index.js'
+import { clone } from '../utils/index.js'
 import {
+  AlternativeNode,
+  CapturingGroupNode,
+  DisjunctionNode,
+  DisjunctionCapturingGroupNode,
+  MetaCharNode,
   NumberPatternNode,
   NumberCharsNode,
+  RepetitionNode,
+  SimpleQuantifierNode,
   parseRegex,
+  toString,
   isNumberPatternNode,
   isExpressionNode,
   visitors
@@ -226,4 +236,285 @@ export function rangedSemverToRegex(rangedVersion: RangedSemver, options: Semver
   })
 
   return [numberPatterns]
+}
+
+/**
+ * Get optional group, `(X|)`, `(|X)` or `X?`, as new `(X|)` group.
+ * @param node - Node to check.
+ * @returns New group and its expressions, which are shared with the node, or null if node is not optional.
+ */
+export function toOptionalGroup(node: Expression): [CapturingGroup, Expression[]] | null {
+  let expression: Expression | null
+
+  if (node.type === 'Group' && node.expression?.type === 'Disjunction'
+    && (!node.expression.left || !node.expression.right)
+  ) {
+    expression = node.expression.left || node.expression.right
+  } else if (node.type === 'Repetition' && node.quantifier.kind === '?') {
+    expression = node.expression.type === 'Group' && !isNumberPatternNode(node.expression)
+      ? node.expression.expression
+      : node.expression
+  } else {
+    return null
+  }
+
+  const expressions = expression?.type === 'Alternative'
+    ? expression.expressions
+    : expression
+      ? [expression]
+      : []
+
+  return [
+    CapturingGroupNode({
+      type: 'Disjunction',
+      left: {
+        type: 'Alternative',
+        expressions
+      },
+      right: null
+    }),
+    expressions
+  ]
+}
+
+/**
+ * Check expressions whether have number patterns.
+ * @param expressions - Expressions to check.
+ * @returns Have number patterns or not.
+ */
+function hasNumberPatterns(expressions: Expression[]) {
+  return expressions.some(node => getNumberPatternsCount(node) > 0)
+}
+
+/**
+ * Nest optional version parts with the same separator,
+ * so digits of the skipped part can't be taken by the next one:
+ * `(\.(\d+)|)(\.(\d+)|)` becomes `(\.(\d+)(\.(\d+)|)|)`.
+ * @param regexAst - Target regex AST.
+ */
+export function nestOptionalVersionParts(regexAst: AstNode) {
+  if (regexAst.type !== 'RegExp' || regexAst.body?.type !== 'Alternative') {
+    return
+  }
+
+  const { expressions } = regexAst.body
+
+  for (let i = expressions.length - 2; i >= 0; i--) {
+    const group = toOptionalGroup(expressions[i])
+    const nextGroup = toOptionalGroup(expressions[i + 1])
+
+    if (group && nextGroup
+      && hasNumberPatterns(group[1])
+      && hasNumberPatterns(nextGroup[1])
+      && !isNumberPatternNode(group[1][0])
+      && toString(group[1][0]) === toString(nextGroup[1][0])
+    ) {
+      group[1].push(nextGroup[0])
+      expressions.splice(i, 2, group[0])
+    }
+  }
+}
+
+/**
+ * Check version part whether can be zero.
+ * @param part - Version part.
+ * @returns Can be zero or not.
+ */
+function canBeZero(part: Expression) {
+  return new RegExp(`^(${toString(part)})$`).test('0')
+}
+
+/**
+ * Check node whether matches any number.
+ * @param node - Node to check.
+ * @returns Matches any number or not.
+ */
+function isAnyNumberNode(node: Expression) {
+  return isNumberPatternNode(node) || toString(node) === '\\d+'
+}
+
+/**
+ * Make optional groups with version parts which can't be zero required,
+ * because absent version part is zero.
+ * @param expressions - Expressions with version parts.
+ * @param parts - Version parts.
+ * @returns Whether expressions have required version part which can't be zero.
+ */
+export function requireNonZeroVersionParts(expressions: Expression[], parts: Expression[]) {
+  let hasNonZeroPart = false
+
+  for (let i = 0; i < expressions.length; i++) {
+    const node = expressions[i]
+    const group = !parts.includes(node) && toOptionalGroup(node)
+
+    if (!group) {
+      if (parts.includes(node) && !canBeZero(node)) {
+        hasNonZeroPart = true
+      }
+    } else if (requireNonZeroVersionParts(group[1], parts)) {
+      expressions.splice(i, 1, ...group[1])
+      i += group[1].length - 1
+      hasNonZeroPart = true
+    } else {
+      expressions[i] = group[0]
+    }
+  }
+
+  return hasNonZeroPart
+}
+
+/**
+ * Check expressions whether have version parts which don't match any number.
+ * @param expressions - Expressions to check.
+ * @param parts - Version parts.
+ * @returns Have such version parts or not.
+ */
+function hasExactVersionParts(expressions: Expression[], parts: Expression[]): boolean {
+  return expressions.some((node) => {
+    if (parts.includes(node)) {
+      return !isAnyNumberNode(node)
+    }
+
+    const group = toOptionalGroup(node)
+
+    return group !== null && hasExactVersionParts(group[1], parts)
+  })
+}
+
+/**
+ * Create node which matches the end of input.
+ * @returns `$` node.
+ */
+function EndNode() {
+  return {
+    type: 'Assertion',
+    kind: '$'
+  } as const
+}
+
+/**
+ * Create node which matches not digit or the end.
+ * @returns `(\D|$)` node.
+ */
+export function NotDigitOrEndNode() {
+  return CapturingGroupNode(DisjunctionNode(
+    MetaCharNode('\\D'),
+    EndNode()
+  ))
+}
+
+/**
+ * How version is bounded at the end of regex:
+ * - `terminator` - needs not digit or the end after it;
+ * - `open` - ends with number pattern which matches all longer numbers, so it's bounded with or without terminator;
+ * - `bounded` - bounded already;
+ * - `unbounded` - can't be bounded.
+ */
+export type VersionBound = 'terminator' | 'open' | 'bounded' | 'unbounded'
+
+/**
+ * Bound optional version part at the end of regex:
+ * absent part is zero, so the part is either the requested one, which can be zero, or absent.
+ * `(\.0|)` becomes `(\.0?(\D|$)|[^\d.]|$)`.
+ * @param expressions - Expressions of the optional part.
+ * @param parts - Version parts.
+ * @returns Nodes of bounded part or null if it can't be bounded.
+ */
+function boundOptionalVersionPart(expressions: Expression[], parts: Expression[]) {
+  const [separator] = expressions
+  const hasSeparator = !parts.includes(separator) && !isNumberPatternNode(separator)
+  const separatorChars = !hasSeparator
+    ? []
+    : separator.type === 'Char' && !(separator.kind === 'meta' && separator.value === '.')
+      ? [separator]
+      : separator.type === 'CharacterClass' && !separator.negative
+        ? separator.expressions
+        : null
+  const rest = hasSeparator
+    ? expressions.slice(1)
+    : expressions
+  const bound = separatorChars && boundVersionEnd(rest, parts, false)
+
+  if (bound !== 'terminator' && bound !== 'bounded') {
+    return null
+  }
+
+  const [restNode] = rest
+  // The part or nothing before not digit or the end
+  const restNodes = bound === 'bounded'
+    ? [
+      DisjunctionCapturingGroupNode(
+        AlternativeNode(rest),
+        MetaCharNode('\\D'),
+        EndNode()
+      )
+    ]
+    : [
+      rest.length === 1 && (restNode.type === 'Char' || restNode.type === 'CharacterClass')
+        ? RepetitionNode(restNode, SimpleQuantifierNode('?'))
+        : CapturingGroupNode({
+          type: 'Disjunction',
+          left: AlternativeNode(rest),
+          right: null
+        }),
+      NotDigitOrEndNode()
+    ]
+
+  if (!hasSeparator) {
+    return restNodes
+  }
+
+  // Separator before the part or nothing, not digit and not separator, or the end
+  return [
+    DisjunctionCapturingGroupNode(
+      AlternativeNode(separator, restNodes),
+      {
+        type: 'CharacterClass',
+        negative: true,
+        expressions: [MetaCharNode('\\d'), ...clone(separatorChars)]
+      },
+      EndNode()
+    )
+  ]
+}
+
+/**
+ * Bound version at the end of regex, so its last number is not a prefix of other number.
+ * @param expressions - Expressions with version parts.
+ * @param parts - Version parts.
+ * @param isOpen - Version matches higher versions.
+ * @returns How version is bounded.
+ */
+export function boundVersionEnd(expressions: Expression[], parts: Expression[], isOpen: boolean): VersionBound {
+  let lastIndex = expressions.length - 1
+  let group = lastIndex >= 0
+    ? toOptionalGroup(expressions[lastIndex])
+    : null
+
+  // Optional parts which match any number don't matter at the end
+  while (group && !hasExactVersionParts(group[1], parts)) {
+    expressions.pop()
+    lastIndex--
+    group = lastIndex >= 0
+      ? toOptionalGroup(expressions[lastIndex])
+      : null
+  }
+
+  const last = expressions[lastIndex]
+
+  if (parts.includes(last)) {
+    return isOpen || isAnyNumberNode(last)
+      ? 'open'
+      : 'terminator'
+  }
+
+  const boundedPart = !isOpen && group && boundOptionalVersionPart(group[1], parts)
+
+  if (!boundedPart) {
+    return 'unbounded'
+  }
+
+  expressions.splice(lastIndex, 1, ...boundedPart)
+
+  return 'bounded'
 }

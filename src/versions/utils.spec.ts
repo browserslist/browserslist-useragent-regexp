@@ -6,13 +6,15 @@ import {
 import {
   AlternativeNode,
   SimpleCharNode,
+  parseRegex,
   toString
 } from '../regex/index.js'
 import {
   getNumberPatternsCount,
   replaceNumberPatterns,
   getNumberPatternsPart,
-  rangedSemverToRegex
+  rangedSemverToRegex,
+  nestOptionalVersionParts
 } from './utils.js'
 
 describe('Versions', () => {
@@ -490,6 +492,20 @@ describe('Versions', () => {
             ]
           ])
         })
+      })
+    })
+
+    describe('nestOptionalVersionParts', () => {
+      it('should nest optional version parts with the same separator', () => {
+        const regexAst = parseRegex(/Android (\d+)(\.(\d+)|)(\.(\d+)|)/)
+
+        nestOptionalVersionParts(regexAst)
+
+        expect(
+          toString(regexAst)
+        ).toBe(
+          '/Android (\\d+)(\\.(\\d+)(\\.(\\d+)|)|)/'
+        )
       })
     })
   })
