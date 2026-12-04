@@ -29,6 +29,12 @@ export function getPreUserAgentRegexes(options: UserAgentRegexOptions = {}) {
     ...defaultOptions,
     ...options
   }
+
+  // Versions higher than unsupported ones are supported, so they must not match
+  if (finalOptions.unsupported) {
+    finalOptions.allowHigherVersions = false
+  }
+
   const browsersList = getBrowsersList(finalOptions)
   const mergedBrowsers = mergeBrowserVersions(browsersList)
   const sourceRegexes = getRegexesForBrowsers(mergedBrowsers, finalOptions)

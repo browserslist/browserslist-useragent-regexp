@@ -57,7 +57,7 @@
     "updateGitHooks": "simple-git-hooks"
   },
   "peerDependencies": {
-    "browserslist": ">=4.0.0"
+    "browserslist": ">=4.21.0"
   },
   "dependencies": {
     "argue-cli": "^3.2.1",
@@ -70,7 +70,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/cz-commitlint": "^21.3.0",
-    "@size-limit/file": "^14.3.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "@trigen/oxlint": "^12.0.0",
     "@trigen/oxlint-config": "^12.4.1",
     "@trigen/scripts": "^12.0.0",

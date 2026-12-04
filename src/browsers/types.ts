@@ -12,6 +12,7 @@ export interface Browser {
 
 export interface BrowserslistRequest extends Options {
   browsers?: Parameters<typeof browserslist>[0]
+  unsupported?: boolean
 }
 
 export type BrowsersVersions = Map<string, Semver[]>

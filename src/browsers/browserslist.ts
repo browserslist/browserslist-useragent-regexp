@@ -7,6 +7,7 @@ import type {
   Browser,
   BrowserslistRequest
 } from './types.js'
+import { getUnsupportedBrowsersList } from './unsupported.js'
 
 /**
  * Browsers strings to info objects.
@@ -44,9 +45,12 @@ export function parseBrowsersList(browsersList: string[]) {
 export function getBrowsersList(options: BrowserslistRequest = {}) {
   const {
     browsers,
+    unsupported,
     ...browserslistOptions
   } = options
-  const browsersList = browserslist(browsers, browserslistOptions)
+  const browsersList = unsupported
+    ? getUnsupportedBrowsersList(browsers, browserslistOptions)
+    : browserslist(browsers, browserslistOptions)
   const parsedBrowsers = parseBrowsersList(browsersList)
 
   return parsedBrowsers

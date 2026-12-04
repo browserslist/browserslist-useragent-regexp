@@ -37,6 +37,7 @@ const {
 } = readOptions(
   option(alias('help', 'h'), Boolean),
   option(alias('verbose', 'v'), Boolean),
+  option('unsupported', Boolean),
   option('ignorePatch', Boolean),
   option('ignoreMinor', Boolean),
   option('allowHigherVersions', Boolean),
@@ -63,6 +64,14 @@ if (help) {
 
   optionsTable.cell('Option', '--verbose, -v')
   optionsTable.cell('Description', 'Print additional info about regexes.')
+  optionsTable.newRow()
+
+  optionsTable.cell('Option', '--unsupported')
+  optionsTable.cell(
+    'Description',
+    'Match the browsers the browserslist query talks about, in the versions it doesn\'t select.'
+  )
+  optionsTable.cell('Default', 'false')
   optionsTable.newRow()
 
   optionsTable.cell('Option', '--ignorePatch')
@@ -109,6 +118,11 @@ const options = {
   browsers: query,
   ...defaultOptions,
   ...regexOptions
+}
+
+// Versions higher than unsupported ones are supported, so they must not match
+if (options.unsupported) {
+  options.allowHigherVersions = false
 }
 
 end()

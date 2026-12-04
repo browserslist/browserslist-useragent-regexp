@@ -130,6 +130,7 @@ pnpm bluare [query] [...options]
 | query | Manually provide a browserslist query. Specifying this overrides the browserslist configuration specified in your project. | |
 | &#x2011;&#x2011;help, -h | Print this message. | |
 | &#x2011;&#x2011;verbose, -v | Print additional info about regexes. | |
+| &#x2011;&#x2011;unsupported | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). | `false` |
 | &#x2011;&#x2011;ignorePatch | Ignore differences in patch browser numbers. | `true` |
 | &#x2011;&#x2011;ignoreMinor | Ignore differences in minor browser versions. | `false` |
 | &#x2011;&#x2011;allowHigherVersions | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. | `false` |
@@ -186,6 +187,7 @@ Returns an array of [regex info objects](#regex-info-object).
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | browsers | `string \| string[]` | — | Manually provide a browserslist query (or an array of queries). Specifying this overrides the browserslist configuration specified in your project. |
+| unsupported | `boolean` | `false` | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). |
 | ignorePatch | `boolean` | `true` | Ignore differences in patch browser numbers. |
 | ignoreMinor | `boolean` | `false` | Ignore differences in minor browser versions. |
 | allowHigherVersions | `boolean` | `false` | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. |
@@ -244,6 +246,28 @@ compileRegex(regexes) // the same as getUserAgentRegex(options)
 | compileRegex(regexes) | Joins the regexes into one optimized `RegExp`. |
 | getPreUserAgentRegexes(options) | Runs the steps up to `applyVersionsToRegexes` at once, applying the default options. |
 | defaultOptions | Default values of the [options](#options). |
+
+## Unsupported browsers
+
+With the `unsupported` option, or `--unsupported` in the CLI, the regex matches the browsers the browserslist query talks about, in the versions it doesn't select. The query talks about a browser when it names it, selects any of its versions, or excludes them with `not`, like `not dead` in `defaults` does. Other browsers, versions newer than the browserslist data, and most bots don't match, so you can redirect only the browsers known to be unsupported:
+
+```json
+{
+  "scripts": {
+    "unsupportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --unsupported);\" > unsupportedBrowsers.js"
+  }
+}
+```
+
+```js
+import unsupportedBrowsers from './unsupportedBrowsers.js'
+
+if (unsupportedBrowsers.test(navigator.userAgent)) {
+  location.href = '/old-browser.html'
+}
+```
+
+`allowHigherVersions` and `allowVersionsGap` don't apply to unsupported browsers.
 
 ## Bots
 
