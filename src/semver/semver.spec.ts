@@ -781,5 +781,18 @@ describe('Semver', () => {
         [102, 0, 0]
       ])
     })
+
+    it('should range versions which differ in several parts', () => {
+      expect(
+        rangeSemver(
+          [3, 2, 0],
+          [5, 1, 0]
+        )
+      ).toEqual([
+        [3, 2, 0],
+        [4, 0, 0],
+        [5, 1, 0]
+      ])
+    })
   })
 })
