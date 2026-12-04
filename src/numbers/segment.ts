@@ -116,6 +116,18 @@ export function splitCommonDiff(a: number[], b: number[]): [string, number, numb
 }
 
 /**
+ * Join digit patterns to an alternative.
+ * A digit with no values, like 10-9 after 19 in 190-210, leaves no numbers to the alternative.
+ * @param digits - Digit patterns, null for a digit with no values.
+ * @returns Alternative or null.
+ */
+function digitsToAlternative(digits: (Expression | null)[]) {
+  return digits.includes(null)
+    ? null
+    : AlternativeNode(digits)
+}
+
+/**
  * Get segment patterns.
  * @param from - Segment start.
  * @param to - Segment end.
@@ -125,10 +137,9 @@ export function splitCommonDiff(a: number[], b: number[]): [string, number, numb
 export function segmentToNumberPatterns(from: number, to: number, digitsInNumber = 0): Expression[] {
   const fromDigits = numberToDigits(from)
   const digitsCount = fromDigits.length
+  const zeros = digitsInNumber - digitsCount
 
   if (from < 10 && to < 10 || from === to) {
-    const zeros = digitsInNumber - digitsCount
-
     return [segmentRangeNumberPattern(from, to, zeros)]
   }
 
@@ -143,6 +154,18 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
     return parts
   }
 
+  // Numbers of the segment have the same digits count, so they get the same zeros prefix
+  if (zeros > 0) {
+    return [
+      AlternativeNode(
+        Array.from({
+          length: zeros
+        }, () => SimpleCharNode(0)),
+        DisjunctionCapturingGroupNode(segmentToNumberPatterns(from, to))
+      )
+    ]
+  }
+
   const commonStart = splitCommonDiff(fromDigits, toDigits)
 
   if (Array.isArray(commonStart)) {
@@ -151,8 +174,7 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
       from,
       to
     ] = commonStart
-    const digitsInNumber = digitsCount - common.length
-    const diffParts = segmentToNumberPatterns(from, to, digitsInNumber)
+    const diffParts = segmentToNumberPatterns(from, to, digitsCount - common.length)
 
     return [
       AlternativeNode(
@@ -174,7 +196,7 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
       const ri = digitsCount - i - 1
       const d = Number(i > 0)
 
-      return AlternativeNode(
+      return digitsToAlternative(
         fromDigits.map((digit, j) => {
           if (j < ri) {
             return SimpleCharNode(digit)
@@ -203,7 +225,7 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
       const ri = digitsCount - i - 1
       const d = Number(i > 0)
 
-      return AlternativeNode(
+      return digitsToAlternative(
         toDigits.map((digit, j) => {
           if (j < ri) {
             return SimpleCharNode(digit)
@@ -219,5 +241,5 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
     })
   ]
 
-  return optimizeSegmentNumberPatterns(parts)
+  return optimizeSegmentNumberPatterns(parts.filter(part => part !== null))
 }
