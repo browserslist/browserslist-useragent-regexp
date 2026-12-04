@@ -102,18 +102,25 @@ export function optimizeSegmentNumberPatterns(patterns: Expression[]) {
       && node.type === 'Alternative' && prevNode.type === 'Alternative'
       && node.expressions.length === prevNode.expressions.length
     ) {
+      let differences = 0
       const merged = prevNode.expressions.reduceRight<Expression[]>((exps, exp, i) => {
         if (!exps) {
           return exps
         }
 
-        const merged = mergeDigits(exp, node.expressions[i])
+        const nextExp = node.expressions[i]
+        const merged = mergeDigits(exp, nextExp)
 
-        if (merged) {
-          exps.unshift(merged)
-        } else {
+        if (merged !== nextExp) {
+          differences++
+        }
+
+        // Patterns which differ in more places would match combinations of their digits
+        if (!merged || differences > 1) {
           return null
         }
+
+        exps.unshift(merged)
 
         return exps
       }, [])

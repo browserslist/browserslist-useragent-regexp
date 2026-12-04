@@ -4,7 +4,16 @@ import {
   expect
 } from 'vitest'
 import { toString } from './regex.js'
-import { optimizeRegex } from './optimize.js'
+import {
+  AlternativeNode,
+  CharacterClassNode,
+  ClassRangeNode,
+  SimpleCharNode
+} from './nodes.js'
+import {
+  optimizeRegex,
+  optimizeSegmentNumberPatterns
+} from './optimize.js'
 
 describe('Regex', () => {
   describe('optimizeRegex', () => {
@@ -82,6 +91,35 @@ describe('Regex', () => {
       ).toBe(
         '/[.[]/'
       )
+    })
+  })
+
+  describe('optimizeSegmentNumberPatterns', () => {
+    const DigitRangeNode = (from: number, to: number) => CharacterClassNode(
+      ClassRangeNode(SimpleCharNode(from), SimpleCharNode(to))
+    )
+
+    it('should merge patterns which differ in one digit', () => {
+      expect(
+        optimizeSegmentNumberPatterns([
+          AlternativeNode(SimpleCharNode(1), SimpleCharNode(2)),
+          AlternativeNode(SimpleCharNode(1), DigitRangeNode(3, 9))
+        ]).map(toString)
+      ).toEqual([
+        '1[2-9]'
+      ])
+    })
+
+    it('should not merge patterns which differ in more digits', () => {
+      expect(
+        optimizeSegmentNumberPatterns([
+          AlternativeNode(SimpleCharNode(1), SimpleCharNode(5)),
+          AlternativeNode(DigitRangeNode(2, 9), DigitRangeNode(6, 9))
+        ]).map(toString)
+      ).toEqual([
+        '15',
+        '[2-9][6-9]'
+      ])
     })
   })
 })
