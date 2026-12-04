@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0](https://github.com/browserslist/browserslist-useragent-regexp/compare/v4.1.4...v5.0.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* browserslist 4.21 or higher is required.
+* Node.js 22 or higher is required.
+* SemverPart is a plain object now: it has no reverse
+  mapping (SemverPart[0] is undefined instead of 'Major') and is not a
+  type anymore, use number for semver part indexes.
+
+### Features
+
+* add allowVersionsGap option ([#1621](https://github.com/browserslist/browserslist-useragent-regexp/issues/1621)) ([c20322c](https://github.com/browserslist/browserslist-useragent-regexp/commit/c20322ce23136faf6d285275dd327a9873bb393c)), closes [#1498](https://github.com/browserslist/browserslist-useragent-regexp/issues/1498) [#1547](https://github.com/browserslist/browserslist-useragent-regexp/issues/1547)
+* add unsupported option ([#1622](https://github.com/browserslist/browserslist-useragent-regexp/issues/1622)), closes [#1558](https://github.com/browserslist/browserslist-useragent-regexp/issues/1558)
+* require Node.js 22 ([#1609](https://github.com/browserslist/browserslist-useragent-regexp/issues/1609)) ([684966f](https://github.com/browserslist/browserslist-useragent-regexp/commit/684966fbdfc8e08b61e4e5964b5333a939b583da))
+
+### Bug Fixes
+
+* **deps:** update ua-regexes-lite to v1.3.0 ([#1619](https://github.com/browserslist/browserslist-useragent-regexp/issues/1619)) ([d33af59](https://github.com/browserslist/browserslist-useragent-regexp/commit/d33af59fd1b1dd434daa39aa577c5720979b8702)), closes [#753](https://github.com/browserslist/browserslist-useragent-regexp/issues/753)
+* use default export condition to allow require ([#1600](https://github.com/browserslist/browserslist-useragent-regexp/issues/1600)) ([a5a212f](https://github.com/browserslist/browserslist-useragent-regexp/commit/a5a212f86ce5a3db3a61795605d7eb6fd3908f8f))
+
+### Code Refactoring
+
+* replace SemverPart enum with an object ([#1612](https://github.com/browserslist/browserslist-useragent-regexp/issues/1612)) ([93deff8](https://github.com/browserslist/browserslist-useragent-regexp/commit/93deff829c392f29013b4f288042c04ecc03d2fc))
+
 ## [4.1.4](https://github.com/browserslist/browserslist-useragent-regexp/compare/v4.1.3...v4.1.4) (2026-04-05)
 
 ### Bug Fixes
