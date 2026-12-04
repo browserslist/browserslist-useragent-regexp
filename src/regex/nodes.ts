@@ -16,11 +16,11 @@ import type {
 } from 'regexp-tree/ast'
 import { concat } from '../utils/index.js'
 
-export function AstRegExpNode(body: Expression): AstRegExp {
+export function AstRegExpNode(body: Expression, flags = ''): AstRegExp {
   return {
     type: 'RegExp',
     body,
-    flags: ''
+    flags
   }
 }
 

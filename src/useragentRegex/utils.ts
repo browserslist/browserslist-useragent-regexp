@@ -33,12 +33,19 @@ export function compileRegexes(regexes: BrowserVersionedRegex[]) {
  * @returns Compiled common regex.
  */
 export function compileRegex(regexes: BrowserVersionedRegex[]) {
-  const partsRegexes = regexes.map(
-    ({ regexAst }) => CapturingGroupNode(regexAst.body)
-  )
+  const flags = regexes[0]?.regexAst.flags ?? ''
+  const partsRegexes = regexes.map(({ regexAst }) => {
+    // Flags apply to the whole regex, so parts can't have their own
+    if (regexAst.flags !== flags) {
+      throw new Error(`Regexes with different flags can't be compiled to one regex: \`${flags}\` and \`${regexAst.flags}\``)
+    }
+
+    return CapturingGroupNode(regexAst.body)
+  })
   const regexAst = optimizeRegex(
     AstRegExpNode(
-      DisjunctionCapturingGroupNode(partsRegexes)
+      DisjunctionCapturingGroupNode(partsRegexes),
+      flags
     )
   )
 
