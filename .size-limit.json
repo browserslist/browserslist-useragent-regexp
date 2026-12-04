@@ -8,7 +8,7 @@
       "regexp-tree",
       "ua-regexes-lite"
     ],
-    "limit": "4.25 kB"
+    "limit": "4.3 kB"
   },
   {
     "path": "dist/cli.js",

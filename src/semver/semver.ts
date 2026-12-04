@@ -110,14 +110,15 @@ export function compareSemvers(a: Semver, b: Semver, options: SemverCompareOptio
   const comparePatch = compareMinor && !ignorePatch
 
   if (allowHigherVersions) {
-    if (
-      comparePatch && patch < patchBase
-      || compareMinor && minor < minorBase
-    ) {
-      return false
+    if (major !== majorBase) {
+      return major > majorBase
     }
 
-    return major >= majorBase
+    if (compareMinor && minor !== minorBase) {
+      return minor > minorBase
+    }
+
+    return !comparePatch || patch >= patchBase
   }
 
   if (
