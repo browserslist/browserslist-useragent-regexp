@@ -84,6 +84,62 @@ describe('Regex', () => {
       )
     })
 
+    it('should factor common start of alternatives', () => {
+      expect(
+        toString(optimizeRegex('/chrome|chromium/'))
+      ).toBe(
+        '/chrom(e|ium)/'
+      )
+    })
+
+    it('should factor common end of alternatives', () => {
+      expect(
+        toString(optimizeRegex('/foo\\.0|bar\\.0/'))
+      ).toBe(
+        '/(foo|bar)\\.0/'
+      )
+    })
+
+    it('should factor common start and end of alternatives', () => {
+      expect(
+        toString(optimizeRegex('/109\\.0|146\\.0/'))
+      ).toBe(
+        '/1(09|46)\\.0/'
+      )
+    })
+
+    it('should merge single characters to character class', () => {
+      expect(
+        toString(optimizeRegex('/1\\d|2\\d|3\\d/'))
+      ).toBe(
+        '/[1-3]\\d/'
+      )
+    })
+
+    it('should not merge character class with special characters', () => {
+      expect(
+        toString(optimizeRegex('/x[ /-]|x\\./'))
+      ).toBe(
+        '/x[ /-]|x\\./'
+      )
+    })
+
+    it('should make alternative with empty one optional', () => {
+      expect(
+        toString(optimizeRegex('/ab|a/'))
+      ).toBe(
+        '/ab?/'
+      )
+    })
+
+    it('should not factor alternatives when regex gets longer', () => {
+      expect(
+        toString(optimizeRegex('/abc|ade/'))
+      ).toBe(
+        '/abc|ade/'
+      )
+    })
+
     it('should not combine repeating patterns', () => {
       expect(
         toString(optimizeRegex('/Edge?\\/(14[8-9]|1[5-9]\\d|[2-9]\\d\\d|\\d{4,})\\.\\d+/'))
