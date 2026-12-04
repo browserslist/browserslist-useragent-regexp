@@ -3,7 +3,8 @@ import type {
   AstNode,
   Expression,
   Char,
-  ClassRange
+  ClassRange,
+  Quantifier
 } from 'regexp-tree/ast'
 import type { TransformResult } from 'regexp-tree'
 import RegexpTree from 'regexp-tree'
@@ -16,6 +17,7 @@ import {
 import {
   CapturingGroupNode,
   CharacterClassNode,
+  RangeQuantifierNode,
   RepetitionNode,
   SimpleQuantifierNode
 } from './nodes.js'
@@ -107,6 +109,46 @@ function getSequenceLength(sequence: Sequence) {
  */
 function getAlternativesLength(alternatives: Sequence[]) {
   return alternatives.reduce((length, sequence) => length + getSequenceLength(sequence) + 1, -1)
+}
+
+/**
+ * Get the least count of repeats.
+ * @param quantifier - Quantifier node.
+ * @returns Least count of repeats.
+ */
+function getQuantifierMin(quantifier: Quantifier) {
+  if (quantifier.kind === 'Range') {
+    return quantifier.from
+  }
+
+  return quantifier.kind === '+'
+    ? 1
+    : 0
+}
+
+/**
+ * Check node whether can match empty string without any condition.
+ * Assertions are conditions, so they are never empty.
+ * @param node - AST node to check.
+ * @returns Can match empty string or not.
+ */
+function canMatchEmpty(node: Expression | null): boolean {
+  if (!node) {
+    return true
+  }
+
+  switch (node.type) {
+    case 'Alternative':
+      return node.expressions.every(canMatchEmpty)
+    case 'Disjunction':
+      return canMatchEmpty(node.left) || canMatchEmpty(node.right)
+    case 'Group':
+      return canMatchEmpty(node.expression)
+    case 'Repetition':
+      return getQuantifierMin(node.quantifier) === 0 || canMatchEmpty(node.expression)
+    default:
+      return false
+  }
 }
 
 /**
@@ -499,6 +541,113 @@ export function optimizeRegex(regex: string | RegExp | AstNode) {
   }
 
   return regexAst
+}
+
+/**
+ * Remove nodes at the start or at the end of the sequence, which don't change whether the sequence is found.
+ * @param sequence - Nodes sequence.
+ * @param fromEnd - Trim the end.
+ * @returns Trimmed nodes sequence, the same array when nothing is trimmed.
+ */
+function trimSequence(sequence: Sequence, fromEnd: boolean): Sequence {
+  let result = sequence
+
+  while (result.length) {
+    const index = fromEnd
+      ? result.length - 1
+      : 0
+    const trimmed = trimNode(result[index], fromEnd)
+
+    if (!trimmed) {
+      break
+    }
+
+    result = [
+      ...result.slice(0, index),
+      ...trimmed,
+      ...result.slice(index + 1)
+    ]
+  }
+
+  return result
+}
+
+/**
+ * Trim the node at the start or at the end of the sequence.
+ * `a(b|)` is found where `a` is found, as well as `ab+` is found where `ab` is found.
+ * @param node - AST node.
+ * @param fromEnd - Trim the end.
+ * @returns Nodes to replace the node with, or null when the node can't be trimmed.
+ */
+function trimNode(node: Expression, fromEnd: boolean): Sequence | null {
+  if (canMatchEmpty(node)) {
+    return []
+  }
+
+  if (node.type === 'Alternative') {
+    return toSequence(node)
+  }
+
+  if (node.type === 'Repetition') {
+    const { quantifier } = node
+    const min = getQuantifierMin(quantifier)
+
+    if (min === 1) {
+      return [node.expression]
+    }
+
+    if (quantifier.kind === 'Range' && quantifier.to === min) {
+      return null
+    }
+
+    return [RepetitionNode(node.expression, RangeQuantifierNode(min, min))]
+  }
+
+  if (node.type === 'Group') {
+    const alternatives = getAlternatives(node.expression)
+    const trimmedAlternatives = alternatives.map(sequence => trimSequence(sequence, fromEnd))
+
+    if (trimmedAlternatives.length === 1) {
+      return trimmedAlternatives[0]
+    }
+
+    if (trimmedAlternatives.every((sequence, i) => sequence === alternatives[i])) {
+      return null
+    }
+
+    return [
+      {
+        ...node,
+        expression: alternativesToNode(trimmedAlternatives)
+      }
+    ]
+  }
+
+  return null
+}
+
+/**
+ * Remove parts of the regex, which don't change whether the regex finds a match:
+ * optional parts and extra repeats at the start and at the end of the match.
+ * `test` gives the same results with the trimmed regex, `exec` finds shorter matches.
+ * @param regex - Regex to trim.
+ * @returns Trimmed regex AST.
+ */
+export function trimRegexMatch(regex: string | RegExp | AstRegExp): AstRegExp {
+  const regexAst = parseRegex(regex)
+  const alternatives = getAlternatives(regexAst.body).map(
+    sequence => trimSequence(trimSequence(sequence, true), false)
+  )
+
+  // Regex which matches empty string matches any string
+  if (alternatives.some(sequence => !sequence.length)) {
+    return regexAst
+  }
+
+  return {
+    ...regexAst,
+    body: alternativesToNode(alternatives)
+  }
 }
 
 /**
