@@ -144,6 +144,8 @@ import {
 
 Both methods take the same [options](#options). Without the `browsers` option, the browserslist config of your project is used, the same way `browserslist` itself finds it.
 
+Regexes are made to check useragents with `test`: parts which don't change whether a regex matches are removed, so `exec` and `match` find shorter matches.
+
 ### getUserAgentRegex(options?)
 
 Compiles a browserslist query to one regex, which matches useragents of all the requested browsers and versions. This is the regex the CLI prints.

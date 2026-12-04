@@ -4,6 +4,7 @@ import {
   AstRegExpNode,
   DisjunctionCapturingGroupNode,
   optimizeRegex,
+  trimRegexMatch,
   toRegex
 } from '../regex/index.js'
 
@@ -17,7 +18,7 @@ export function compileRegexes(regexes: BrowserVersionedRegex[]) {
     regexAst,
     ...regex
   }) => {
-    const optimizedRegexAst = optimizeRegex(regexAst)
+    const optimizedRegexAst = optimizeRegex(trimRegexMatch(regexAst))
 
     return {
       ...regex,
@@ -37,8 +38,10 @@ export function compileRegex(regexes: BrowserVersionedRegex[]) {
     ({ regexAst }) => CapturingGroupNode(regexAst.body)
   )
   const regexAst = optimizeRegex(
-    AstRegExpNode(
-      DisjunctionCapturingGroupNode(partsRegexes)
+    trimRegexMatch(
+      AstRegExpNode(
+        DisjunctionCapturingGroupNode(partsRegexes)
+      )
     )
   )
 
