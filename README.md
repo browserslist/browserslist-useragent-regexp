@@ -3,7 +3,6 @@
 [![ESM-only package][package]][package-url]
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 [![Coverage status][coverage]][coverage-url]
@@ -17,10 +16,7 @@
 [node]: https://img.shields.io/node/v/browserslist-useragent-regexp.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/browserslist-useragent-regexp
-[deps-url]: https://libraries.io/npm/browserslist-useragent-regexp
-
-[size]: https://packagephobia.com/badge?p=browserslist-useragent-regexp
+[size]: https://badgen.net/packagephobia/install/browserslist-useragent-regexp
 [size-url]: https://packagephobia.com/result?p=browserslist-useragent-regexp
 
 [build]: https://img.shields.io/github/actions/workflow/status/browserslist/browserslist-useragent-regexp/tests.yml?branch=master
