@@ -54,24 +54,31 @@ export function semverify(version: SemverLike): Semver | null {
 
 /**
  * Get semver range.
+ * Versions between the first and the last ones have zero lower parts.
  * @param from
  * @param to
  * @returns Semver range.
  */
 export function rangeSemver(from: Semver, to: Semver) {
-  let partIndex = 0
+  // The first part which differs, `3.2-4.0` is a range of majors
+  const partIndex = Math.max(from.findIndex((v, i) => v !== to[i]), 0)
   const range: Semver[] = []
 
-  for (let i = 2; i >= 0; i--) {
-    if (from[i] !== to[i]) {
-      partIndex = i
-      break
-    }
-  }
-
   for (let i = from[partIndex], max = to[partIndex]; i <= max; i++) {
+    const lowerParts = i === from[partIndex]
+      ? from
+      : i === max
+        ? to
+        : null
+
     range.push(
-      from.map((v, j) => (j === partIndex ? i : v)) as Semver
+      from.map((v, j) => (
+        j < partIndex
+          ? v
+          : j === partIndex
+            ? i
+            : lowerParts?.[j] ?? 0
+      )) as Semver
     )
   }
 
