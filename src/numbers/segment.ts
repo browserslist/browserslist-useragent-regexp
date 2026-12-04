@@ -125,10 +125,9 @@ export function splitCommonDiff(a: number[], b: number[]): [string, number, numb
 export function segmentToNumberPatterns(from: number, to: number, digitsInNumber = 0): Expression[] {
   const fromDigits = numberToDigits(from)
   const digitsCount = fromDigits.length
+  const zeros = digitsInNumber - digitsCount
 
   if (from < 10 && to < 10 || from === to) {
-    const zeros = digitsInNumber - digitsCount
-
     return [segmentRangeNumberPattern(from, to, zeros)]
   }
 
@@ -143,6 +142,18 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
     return parts
   }
 
+  // Numbers of the segment have the same digits count, so they get the same zeros prefix
+  if (zeros > 0) {
+    return [
+      AlternativeNode(
+        Array.from({
+          length: zeros
+        }, () => SimpleCharNode(0)),
+        DisjunctionCapturingGroupNode(segmentToNumberPatterns(from, to))
+      )
+    ]
+  }
+
   const commonStart = splitCommonDiff(fromDigits, toDigits)
 
   if (Array.isArray(commonStart)) {
@@ -151,8 +162,7 @@ export function segmentToNumberPatterns(from: number, to: number, digitsInNumber
       from,
       to
     ] = commonStart
-    const digitsInNumber = digitsCount - common.length
-    const diffParts = segmentToNumberPatterns(from, to, digitsInNumber)
+    const diffParts = segmentToNumberPatterns(from, to, digitsCount - common.length)
 
     return [
       AlternativeNode(

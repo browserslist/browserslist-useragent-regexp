@@ -32,6 +32,28 @@ describe('Numbers', () => {
           '[6-8]'
         )
       })
+
+      it('should match only numbers of the segment', () => {
+        const segments = [
+          [7, 1234],
+          [1000, 1999],
+          [2005, 2100],
+          [10010, 10999]
+        ]
+
+        segments.forEach(([from, to]) => {
+          const regex = new RegExp(`^(${toString(rangeToRegex(from, to))})$`)
+          const wrongNumbers: number[] = []
+
+          for (let i = 0; i <= to * 2; i++) {
+            if (regex.test(String(i)) !== (i >= from && i <= to)) {
+              wrongNumbers.push(i)
+            }
+          }
+
+          expect(wrongNumbers).toEqual([])
+        })
+      })
     })
   })
 })
