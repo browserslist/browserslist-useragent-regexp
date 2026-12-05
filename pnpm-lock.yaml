@@ -21,8 +21,8 @@ importers:
         specifier: ^0.1.24
         version: 0.1.27
       ua-regexes-lite:
-        specifier: ^1.3.0
-        version: 1.3.0
+        specifier: ^1.3.3
+        version: 1.3.3
     devDependencies:
       '@commitlint/cli':
         specifier: ^21.3.0
@@ -1755,8 +1755,8 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  ua-regexes-lite@1.3.0:
-    resolution: {integrity: sha512-JxdMCCAUjgeac/VOPWpg0I8R3jmvAb5OrvdkNGQvEJACo3su/AIqlAXMbmpUWWEgQLnu52Jv/KXo+RhbfEcOfA==}
+  ua-regexes-lite@1.3.3:
+    resolution: {integrity: sha512-ggzlmpdokYXnVSfeRQYmFdKmnpI8BXLhCVBWz7fq992p5/xsZpzLq1N/09rP4UJ/BeRJc0Lj+VxZ2gZRD4x+Ww==}
     engines: {node: '>=14'}
 
   undici-types@6.21.0:
@@ -3364,7 +3364,7 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  ua-regexes-lite@1.3.0: {}
+  ua-regexes-lite@1.3.3: {}
 
   undici-types@6.21.0: {}
 
