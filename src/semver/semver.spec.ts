@@ -438,6 +438,44 @@ describe('Semver', () => {
         )
       })
 
+      it('should compare minor and patch only when higher parts are equal', () => {
+        expect(
+          compareSemvers(
+            [
+              15,
+              0,
+              0
+            ],
+            [
+              14,
+              5,
+              0
+            ],
+            options
+          )
+        ).toBe(
+          true
+        )
+
+        expect(
+          compareSemvers(
+            [
+              10,
+              2,
+              0
+            ],
+            [
+              10,
+              1,
+              5
+            ],
+            options
+          )
+        ).toBe(
+          true
+        )
+      })
+
       it('should compare ignoring patch', () => {
         const ignorePatchOptions = {
           ...options,
