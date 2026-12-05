@@ -181,6 +181,29 @@ describe('UserAgentRegex', () => {
       })
     })
 
+    describe('allowZeroSubversions', () => {
+      const safari = (version: string) => `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Safari/605.1.15`
+      const ios = (version: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${version} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1`
+
+      it('should ignore zero subversions of a version next to versions with non-zero ones', () => {
+        const regex = getUserAgentRegex({
+          browsers: ['safari 15', 'safari 16.4'],
+          allowZeroSubversions: true
+        })
+
+        expect(['15.0', '15.6', '16.4', '16.4.1', '16.5'].filter(version => regex.test(safari(version)))).toEqual(['15.0', '15.6', '16.4', '16.4.1'])
+      })
+
+      it('should ignore zero subversions of a version in a range with non-zero ones', () => {
+        const regex = getUserAgentRegex({
+          browsers: ['ios_saf 15.0-15.1', 'ios_saf 16.4'],
+          allowZeroSubversions: true
+        })
+
+        expect(['15_0', '15_6', '16_4', '16_5'].filter(version => regex.test(ios(version)))).toEqual(['15_0', '15_6', '16_4'])
+      })
+    })
+
     describe('unsupported', () => {
       const chrome = (version: number) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`
       const ie11 = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko'
