@@ -14,6 +14,34 @@
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
     },
+    "css-containers": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "1cb490faf00fc7290f490270fccaf9fabd014d2e050616e0f7ea55e4464ccaf6",
+      "skillPath": "skills/css-containers/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "css-light-dark": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "1c939a68c012cbbce68bf6d8c444180411b960acd44e6bd486c6b9be5429c79c",
+      "skillPath": "skills/css-light-dark/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "css-mixin": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "b7bfad2083b09e0b69ec50da32f63e1bfd6a81c6819b5f55aded8c8a8a5877b5",
+      "skillPath": "skills/css-mixin/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "137dbc29d3e89081b81140306088c5ae98f7465975c1d0c93f853bfa1ebc10e6",
+      "skillPath": "skills/design-system/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
     "eslint-to-oxlint": {
       "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
       "computedHash": "cfdaaf34d30d0a241546c0d812ff462cd3c85b4ab07d23bff8a83619c47ff27d",
@@ -21,10 +49,31 @@
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
     },
+    "form-states": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "f59e6931cc0072551ec7f0ddc6e50c93c793042eabf7e2123bc2cd9bb65178c1",
+      "skillPath": "skills/form-states/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
     "item-by-item": {
       "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
       "computedHash": "d77c18e1ff8942cea5b99f87545e41b3de618c84421feb9a0730af3338aeaf07",
       "skillPath": "skills/item-by-item/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "layout-stability": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "6424ab5a442fb438c436c32e949002a4fbfa5f2f80adcc0e01ef6e95c9c79805",
+      "skillPath": "skills/layout-stability/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "native-overlays": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "ababb0348df72f5e5b667bad51279e0d52eca2661fa1d83da46606fd0ce55f98",
+      "skillPath": "skills/native-overlays/SKILL.md",
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
     },
@@ -63,10 +112,31 @@
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
     },
+    "ui-component": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "33425d32a4778c17e26aa94e01af7538f8b6bb7b41632f076195596fdbe1f13e",
+      "skillPath": "skills/ui-component/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "ui-verification": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "20e66b8cf990430b85ea5bd68adf4ab42809226ba02a930332678e350a59f265",
+      "skillPath": "skills/ui-verification/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
     "unit-tests": {
       "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
       "computedHash": "7e47e16f5e5976124f5c67295215121ab66ac5f4e9cea5711c9a6d629df32137",
       "skillPath": "skills/unit-tests/SKILL.md",
+      "source": "TrigenSoftware/scripts",
+      "sourceType": "github"
+    },
+    "ux-writing": {
+      "commit": "4906f8ed78e6c4153e9b80a3f4553adc746e4533",
+      "computedHash": "d7e65aa308e7549be4fbf7efa4b4a47eb56280e7914f9dc89fef7509022f1f12",
+      "skillPath": "skills/ux-writing/SKILL.md",
       "source": "TrigenSoftware/scripts",
       "sourceType": "github"
     }
