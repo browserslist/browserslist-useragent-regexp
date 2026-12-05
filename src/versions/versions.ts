@@ -177,6 +177,7 @@ export function applyVersionsToRegexes(
     version,
     maxVersion,
     matchedVersions,
+    compareOptions,
     ...other
   }) => {
     let regexAst = parseRegex(sourceRegex)
@@ -187,6 +188,7 @@ export function applyVersionsToRegexes(
         versionsListToRanges(matchedVersions),
         {
           ...options,
+          ...compareOptions,
           allowHigherVersions: !maxVersion && options.allowHigherVersions
         }
       )

@@ -1,6 +1,10 @@
 import { regexes } from 'ua-regexes-lite'
-import type { SemverCompareOptions } from '../semver/index.js'
+import type {
+  Semver,
+  SemverCompareOptions
+} from '../semver/index.js'
 import type { BrowsersVersions } from '../browsers/types.js'
+import { getRequiredSemverPartsCount } from '../semver/index.js'
 import type { BrowserRegex } from './types.js'
 import { findMatchedVersions } from './utils.js'
 
@@ -61,4 +65,67 @@ export function getRegexesForBrowsers(browsers: BrowsersVersions, options: Semve
   })
 
   return result
+}
+
+/**
+ * Compare unsupported versions on the parts which options ignore, where without these parts they equal selected versions,
+ * so the regexes don't match selected versions: with `ignorePatch`, unsupported Android 4.4.3 is compared on the patch,
+ * since Android 4.4 is selected.
+ * @param browserRegexes - Objects with unsupported browser versions and regex.
+ * @param selectedBrowsers - Browser versions which the query selects.
+ * @param options - Semver compare options.
+ * @returns Objects with unsupported browser versions and regex, the versions compared on more parts in objects of their own.
+ */
+export function excludeSelectedVersions(
+  browserRegexes: BrowserRegex[],
+  selectedBrowsers: BrowsersVersions,
+  options: SemverCompareOptions
+) {
+  return browserRegexes.flatMap((browserRegex) => {
+    const selectedVersions = selectedBrowsers.get(browserRegex.family)
+
+    if (browserRegex.version || !selectedVersions) {
+      return [browserRegex]
+    }
+
+    // Versions by the count of parts to compare, zero when options already compare enough parts
+    const versionsByPartsCount: Semver[][] = [
+      [],
+      [],
+      [],
+      []
+    ]
+
+    browserRegex.matchedVersions.forEach((version) => {
+      const isEqualToSelected = (partsCount: number) => selectedVersions.some(
+        selected => selected.slice(0, partsCount).every((part, i) => part === version[i])
+      )
+      const requiredPartsCount = getRequiredSemverPartsCount(version, options)
+      let partsCount = requiredPartsCount
+
+      while (partsCount < 3 && isEqualToSelected(partsCount)) {
+        partsCount++
+      }
+
+      versionsByPartsCount[partsCount === requiredPartsCount ? 0 : partsCount].push(version)
+    })
+
+    return versionsByPartsCount.flatMap((versions, partsCount): BrowserRegex[] => (
+      versions.length
+        ? [
+          {
+            ...browserRegex,
+            matchedVersions: versions,
+            ...partsCount && {
+              compareOptions: {
+                ignoreMinor: false,
+                ignorePatch: partsCount < 3,
+                allowZeroSubversions: false
+              }
+            }
+          }
+        ]
+        : []
+    ))
+  })
 }
