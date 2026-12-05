@@ -265,7 +265,7 @@ if (unsupportedBrowsers.test(navigator.userAgent)) {
 }
 ```
 
-`allowHigherVersions` and `allowVersionsGap` don't apply to unsupported browsers.
+`allowHigherVersions` and `allowVersionsGap` don't apply to unsupported browsers. `ignoreMinor`, `ignorePatch` and `allowZeroSubversions` don't make an unsupported version match a selected one: where an ignored part would, it's compared, like the patch of Android 4.4.3 when the query selects Android 4.4.
 
 ## Bots
 
