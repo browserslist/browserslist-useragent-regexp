@@ -173,7 +173,7 @@ const regexes = getUserAgentRegexes({
 for (const { family, requestVersions, regex } of regexes) {
   console.log(family, requestVersions, regex)
 }
-// chrome [ [ 157, 0, 0 ], [ 158, 0, 0 ] ] /Chrom(ium|e)\/15[78]\.0(\.\d+|)/
+// chrome [ [ 157, 0, 0 ], [ 158, 0, 0 ] ] /Chrom(ium|e)\/15[78]\.0(\D|$)/
 ```
 
 Returns an array of [regex info objects](#regex-info-object).

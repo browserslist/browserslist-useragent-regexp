@@ -21,9 +21,14 @@ import {
   visitors
 } from '../regex/index.js'
 import {
+  type VersionBound,
+  NotDigitOrEndNode,
   getNumberPatternsPart,
   replaceNumberPatterns,
-  rangedSemverToRegex
+  rangedSemverToRegex,
+  toOptionalGroup,
+  requireNonZeroVersionParts,
+  boundVersionEnd
 } from './utils.js'
 
 /**
@@ -66,20 +71,73 @@ export function applyVersionsToRegex(
     1
   )
   const numberPatternsPart = getNumberPatternsPart(regexAst, maxRequiredPartsCount)
-  const versionsPart = DisjunctionCapturingGroupNode(
-    ...finalVersions.map(
+  const topExpressions = regexAst.type !== 'RegExp'
+    ? []
+    : regexAst.body?.type === 'Alternative'
+      ? regexAst.body.expressions
+      : [regexAst.body]
+  const versionIndex = topExpressions.indexOf(numberPatternsPart[0])
+  // Version at the end of regex needs a bound, so it is not a prefix of other version
+  const isVersionAtEnd = versionIndex !== -1 && topExpressions
+    .slice(versionIndex + numberPatternsPart.length)
+    .every(node => toOptionalGroup(node))
+  const bounds: VersionBound[] = []
+  const alternatives = finalVersions.flatMap(
+    (version, i) => {
       // Only the newest range is open to higher versions, so the gaps between ranges stay unmatched
-      (version, i) => rangedSemverToRegex(version, {
+      const isOpen = allowHigherVersions && i === lastVersionIndex
+
+      return rangedSemverToRegex(version, {
         ...options,
-        allowHigherVersions: allowHigherVersions && i === lastVersionIndex
-      })
-        .map(parts => replaceNumberPatterns(
+        allowHigherVersions: isOpen
+      }).map((parts) => {
+        const versionParts = parts.slice(0, maxRequiredPartsCount)
+        const alternative = replaceNumberPatterns(
           AlternativeNode(clone(numberPatternsPart)),
           parts,
           maxRequiredPartsCount
-        ))
-    )
+        )
+        const expressions = alternative.type === 'Alternative' && !versionParts.includes(alternative)
+          ? alternative.expressions
+          : [alternative]
+
+        requireNonZeroVersionParts(expressions, versionParts)
+        bounds.push(
+          isVersionAtEnd
+            ? boundVersionEnd(expressions, versionParts, isOpen)
+            : 'unbounded'
+        )
+
+        return expressions
+      })
+    }
   )
+  // Terminator can follow all versions, if others are bounded with or without it
+  const hasCommonTerminator = bounds.includes('terminator')
+    && bounds.every(bound => bound === 'terminator' || bound === 'open')
+  const versionsPart = DisjunctionCapturingGroupNode(
+    alternatives.map((expressions, i) => AlternativeNode(
+      expressions,
+      !hasCommonTerminator && bounds[i] === 'terminator'
+        ? NotDigitOrEndNode()
+        : []
+    ))
+  )
+
+  if (isVersionAtEnd && regexAst.type === 'RegExp') {
+    // Optional parts after the version don't matter at the end
+    topExpressions.splice(
+      versionIndex,
+      topExpressions.length,
+      versionsPart,
+      ...hasCommonTerminator
+        ? [NotDigitOrEndNode()]
+        : []
+    )
+    regexAst.body = AlternativeNode(topExpressions)
+
+    return regexAst
+  }
 
   RegexpTree.traverse(regexAst, visitors({
     every(nodePath) {

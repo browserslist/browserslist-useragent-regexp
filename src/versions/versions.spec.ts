@@ -35,7 +35,7 @@ describe('Versions', () => {
             {}
           ))
         ).toBe(
-          '/Chrome v(1[01] 0 0|64 0 0)/'
+          '/Chrome v(1[01] 0 0|64 0 0)(\\D|$)/'
         )
       })
 
@@ -58,7 +58,7 @@ describe('Versions', () => {
             {}
           ))
         ).toBe(
-          '/Chrome v(1[01] 0 0?|64 0 0?)/'
+          '/Chrome v(1[01] 0 0?(\\D|$)|64 0 0?(\\D|$))/'
         )
       })
 
@@ -140,8 +140,88 @@ describe('Versions', () => {
             }
           ))
         ).toBe(
-          '/Chrome v(8 2|([1-9]\\d|\\d{3,}) \\d+)/'
+          '/Chrome v(8 2|([1-9]\\d|\\d{3,}) \\d+)(\\D|$)/'
         )
+      })
+
+      it('should not match longer version at the end of regex', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /MQQBrowser\/(\d+)(\.(\d+)(\.(\d+)|)|)/,
+          [
+            [
+              14,
+              9,
+              0
+            ]
+          ],
+          {
+            ignorePatch: true
+          }
+        ))
+
+        expect(regex.test('MQQBrowser/14.9 Mobile')).toBe(true)
+        expect(regex.test('MQQBrowser/14.95 Mobile')).toBe(false)
+        expect(regex.test('MQQBrowser/140.9 Mobile')).toBe(false)
+      })
+
+      it('should match absent version part as zero', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Android (\d+)(\.(\d+)(\.(\d+)|)|)/,
+          [
+            [
+              4,
+              4,
+              0
+            ],
+            [
+              5,
+              0,
+              0
+            ]
+          ],
+          {
+            ignorePatch: true
+          }
+        ))
+
+        expect(regex.test('Android 5;')).toBe(true)
+        expect(regex.test('Android 4.4;')).toBe(true)
+        expect(regex.test('Android 4;')).toBe(false)
+      })
+
+      it('should not match other optional patch', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Firefox\/(\d+)\.(\d+)(\.(\d+)|)/,
+          [
+            [
+              140,
+              0,
+              0
+            ]
+          ],
+          {}
+        ))
+
+        expect(regex.test('Firefox/140.0')).toBe(true)
+        expect(regex.test('Firefox/140.0.0')).toBe(true)
+        expect(regex.test('Firefox/140.0.2')).toBe(false)
+      })
+
+      it('should not take digits of absent version part for the next part', () => {
+        const regex = toRegex(applyVersionsToRegex(
+          /Android (\d+)(\.(\d+)(\.(\d+)|)|)/,
+          [
+            [
+              4,
+              0,
+              3
+            ]
+          ],
+          {}
+        ))
+
+        expect(regex.test('Android 4.0.3;')).toBe(true)
+        expect(regex.test('Android 4.3;')).toBe(false)
       })
     })
 
