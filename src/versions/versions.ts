@@ -220,8 +220,7 @@ export function applyVersionsToRegexes(
         versionsListToRanges(matchedVersions),
         {
           ...options,
-          ...compareOptions,
-          allowHigherVersions: !maxVersion && options.allowHigherVersions
+          ...compareOptions
         }
       )
     }

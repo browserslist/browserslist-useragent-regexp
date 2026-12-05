@@ -4,9 +4,24 @@ import type {
   SemverCompareOptions
 } from '../semver/index.js'
 import type { BrowsersVersions } from '../browsers/types.js'
-import { getRequiredSemverPartsCount } from '../semver/index.js'
+import {
+  getRequiredSemverPartsCount,
+  compareSemvers
+} from '../semver/index.js'
 import type { BrowserRegex } from './types.js'
 import { findMatchedVersions } from './utils.js'
+
+/**
+ * Get the version from which higher versions of a browser match.
+ * @param requestVersions - Requested versions of the browser, sorted.
+ * @param options - Semver compare options.
+ * @returns The lowest requested version, or the newest one with `allowVersionsGap`.
+ */
+function getOpenVersion(requestVersions: Semver[], options: SemverCompareOptions) {
+  return options.allowVersionsGap
+    ? requestVersions[requestVersions.length - 1]
+    : requestVersions[0]
+}
 
 /**
  * Get useragent regexes for given browsers.
@@ -39,6 +54,22 @@ export function getRegexesForBrowsers(browsers: BrowsersVersions, options: Semve
     }
 
     let matchedVersions = findMatchedVersions(minVersion, maxVersion, requestVersions, options)
+    let compareOptions: SemverCompareOptions | undefined
+
+    // Higher versions of a browser match in all its regexes, which have them
+    if (options.allowHigherVersions) {
+      const openVersion = getOpenVersion(requestVersions, options)
+
+      if (minVersion && !compareSemvers(openVersion, minVersion, options)) {
+        // All versions of the regex are higher
+        matchedVersions = [minVersion]
+      } else if (!findMatchedVersions(minVersion, maxVersion, [openVersion], options).length) {
+        // Versions of the regex are lower, so only the requested ones match
+        compareOptions = {
+          allowHigherVersions: false
+        }
+      }
+    }
 
     if (matchedVersions.length) {
       // regex contains global patch
@@ -47,6 +78,7 @@ export function getRegexesForBrowsers(browsers: BrowsersVersions, options: Semve
         minVersion = undefined
         maxVersion = undefined
         matchedVersions = requestVersions
+        compareOptions = undefined
         result.pop()
       }
 
@@ -56,7 +88,10 @@ export function getRegexesForBrowsers(browsers: BrowsersVersions, options: Semve
         minVersion,
         maxVersion,
         requestVersions,
-        matchedVersions
+        matchedVersions,
+        ...compareOptions && {
+          compareOptions
+        }
       })
     }
 
