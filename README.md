@@ -95,15 +95,9 @@ yarn add -D browserslist-useragent-regexp
 
 ## Why?
 
-As was written in article ["Smart Bundling: Shipping legacy code to only legacy browsers"](https://www.smashingmagazine.com/2018/10/smart-bundling-legacy-code-browsers/): you can determinate, which bundle you should give to browser from server with [`browserslist-useragent`](https://github.com/browserslist/browserslist-useragent). But in this case you must have your own server with special logic. Now, with `browserslist-useragent-regexp`, you can move that to client-side.
+Your build tools, like Babel and Autoprefixer, take the browsers to support from the browserslist config, and in other browsers the site may break. `browserslist-useragent-regexp` compiles the same config to a regex at build time, so checking whether a user agent belongs to these browsers is just a `test` call, without browserslist and its data at runtime. This way you can show a notice to the users of other browsers, or redirect them, right on the client: see [Unsupported browsers](#unsupported-browsers).
 
-Development was inspired by [this proposal from Mathias Bynens](https://twitter.com/mathias/status/1105857829393653761).
-
-How to make differential resource loading and other optimizations with `browserslist-useragent-regexp` you can read in article ["Speed up with Browserslist"](https://dev.to/dangreen/speed-up-with-browserslist-30lh).
-
-[Demo](https://browserslist.github.io/browserslist-useragent-regexp/demo.html) ([sources](https://github.com/browserslist/browserslist-useragent-regexp/blob/7cf6afb7da2b6c77179abb8b8bd1bbcb61cf376a/docs/demo.html#L17-L29), [build script](https://github.com/browserslist/browserslist-useragent-regexp/blob/7cf6afb7da2b6c77179abb8b8bd1bbcb61cf376a/examples/buildDemo.js#L61-L74)).
-
-Also, testing useragents using generated regex [is faster](https://gist.github.com/dangreen/55c41072d8891efd3a772a4739d6cd9d) than using the `matchesUA` method from browserslist-useragent.
+On a server, the regex is [faster](https://gist.github.com/dangreen/55c41072d8891efd3a772a4739d6cd9d) than the `matchesUA` method of [`browserslist-useragent`](https://github.com/browserslist/browserslist-useragent), which resolves the query and parses the user agent on every call.
 
 ## CLI
 
