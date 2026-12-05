@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0](https://github.com/browserslist/browserslist-useragent-regexp/compare/v4.1.4...v5.0.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* browserslist 4.21 or higher is required.
+* Node.js 22 or higher is required.
+* SemverPart is a plain object now: it has no reverse
+  mapping (SemverPart[0] is undefined instead of 'Major') and is not a
+  type anymore, use number for semver part indexes.
+
+### Features
+
+* add allowVersionsGap option ([#1621](https://github.com/browserslist/browserslist-useragent-regexp/issues/1621)) ([c20322c](https://github.com/browserslist/browserslist-useragent-regexp/commit/c20322ce23136faf6d285275dd327a9873bb393c)), closes [#1498](https://github.com/browserslist/browserslist-useragent-regexp/issues/1498) [#1547](https://github.com/browserslist/browserslist-useragent-regexp/issues/1547)
+* add unsupported option ([#1622](https://github.com/browserslist/browserslist-useragent-regexp/issues/1622)), closes [#1558](https://github.com/browserslist/browserslist-useragent-regexp/issues/1558)
+* require Node.js 22 ([#1609](https://github.com/browserslist/browserslist-useragent-regexp/issues/1609)) ([684966f](https://github.com/browserslist/browserslist-useragent-regexp/commit/684966fbdfc8e08b61e4e5964b5333a939b583da))
+* trim regex parts which don't change whether it matches ([#1634](https://github.com/browserslist/browserslist-useragent-regexp/issues/1634)) ([c582ef9](https://github.com/browserslist/browserslist-useragent-regexp/commit/c582ef9510078515311f4fc5aa040a9ddd2d4ca7))
+
+### Bug Fixes
+
+* bound versions at the end of regexes ([#1631](https://github.com/browserslist/browserslist-useragent-regexp/issues/1631)) ([e30e7c3](https://github.com/browserslist/browserslist-useragent-regexp/commit/e30e7c3151c75116040039cdd3594ba7dc222b4f))
+* compare versions part by part when higher versions are allowed ([#1626](https://github.com/browserslist/browserslist-useragent-regexp/issues/1626)) ([005979f](https://github.com/browserslist/browserslist-useragent-regexp/commit/005979f27d4d4cbf785b557b14d1ec8106d23cd8))
+* **deps:** update ua-regexes-lite to v1.3.0 ([#1619](https://github.com/browserslist/browserslist-useragent-regexp/issues/1619)) ([d33af59](https://github.com/browserslist/browserslist-useragent-regexp/commit/d33af59fd1b1dd434daa39aa577c5720979b8702)), closes [#753](https://github.com/browserslist/browserslist-useragent-regexp/issues/753)
+* **deps:** update ua-regexes-lite to v1.3.3 ([#1645](https://github.com/browserslist/browserslist-useragent-regexp/issues/1645)) ([85f7c94](https://github.com/browserslist/browserslist-useragent-regexp/commit/85f7c94e69e44d41ec4b5212c154e12d080b1109))
+* don't match selected versions with the unsupported option ([#1647](https://github.com/browserslist/browserslist-useragent-regexp/issues/1647)) ([b416dd3](https://github.com/browserslist/browserslist-useragent-regexp/commit/b416dd33eb34441d757b524258ecb66971152cb6))
+* ignore zero subversions of each version with allowZeroSubversions ([#1652](https://github.com/browserslist/browserslist-useragent-regexp/issues/1652)) ([d496778](https://github.com/browserslist/browserslist-useragent-regexp/commit/d496778519443012ff99b2d71ed66d5dac45b7c4))
+* make the regex which matches nothing compile in RE2 ([#1653](https://github.com/browserslist/browserslist-useragent-regexp/issues/1653)) ([9c5a696](https://github.com/browserslist/browserslist-useragent-regexp/commit/9c5a696e85b8165b3975085a4380f940a525e32d))
+* match higher versions in all regexes of a browser ([#1648](https://github.com/browserslist/browserslist-useragent-regexp/issues/1648)) ([09dcaac](https://github.com/browserslist/browserslist-useragent-regexp/commit/09dcaac3566915d30d51eb35c9b61d7842bf44d8))
+* match higher versions only above the newest requested one with allowVersionsGap ([#1650](https://github.com/browserslist/browserslist-useragent-regexp/issues/1650)) ([4873388](https://github.com/browserslist/browserslist-useragent-regexp/commit/4873388518c7f68ffc5287af591cd93ce5a773ed))
+* match only numbers of the range in segment patterns ([#1636](https://github.com/browserslist/browserslist-useragent-regexp/issues/1636)) ([771f7b8](https://github.com/browserslist/browserslist-useragent-regexp/commit/771f7b8bee8f5852429da38fcd549d2ec86a5eb2))
+* range browser versions which differ in several parts ([#1627](https://github.com/browserslist/browserslist-useragent-regexp/issues/1627)) ([9a52903](https://github.com/browserslist/browserslist-useragent-regexp/commit/9a52903a90e8749e2b22324bd9667069dc2e6a6b))
+* use default export condition to allow require ([#1600](https://github.com/browserslist/browserslist-useragent-regexp/issues/1600)) ([a5a212f](https://github.com/browserslist/browserslist-useragent-regexp/commit/a5a212f86ce5a3db3a61795605d7eb6fd3908f8f))
+
+### Performance Improvements
+
+* don't combine repeating patterns in regexes ([#1632](https://github.com/browserslist/browserslist-useragent-regexp/issues/1632)) ([070a7d7](https://github.com/browserslist/browserslist-useragent-regexp/commit/070a7d7600113699e5f5fb6c35ad0c8fd12524b5))
+* factor common parts of regex alternatives ([#1633](https://github.com/browserslist/browserslist-useragent-regexp/issues/1633)) ([6991933](https://github.com/browserslist/browserslist-useragent-regexp/commit/69919330ed8eb1c70664188810ce00e4e402aa4c))
+
+### Code Refactoring
+
+* replace SemverPart enum with an object ([#1612](https://github.com/browserslist/browserslist-useragent-regexp/issues/1612)) ([93deff8](https://github.com/browserslist/browserslist-useragent-regexp/commit/93deff829c392f29013b4f288042c04ecc03d2fc))
+
 ## [4.1.4](https://github.com/browserslist/browserslist-useragent-regexp/compare/v4.1.3...v4.1.4) (2026-04-05)
 
 ### Bug Fixes
