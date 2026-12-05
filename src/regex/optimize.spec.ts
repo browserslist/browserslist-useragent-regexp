@@ -4,7 +4,10 @@ import {
   expect
 } from 'vitest'
 import { toString } from './regex.js'
-import { optimizeRegex } from './optimize.js'
+import {
+  optimizeRegex,
+  trimRegexMatch
+} from './optimize.js'
 
 describe('Regex', () => {
   describe('optimizeRegex', () => {
@@ -145,6 +148,62 @@ describe('Regex', () => {
         toString(optimizeRegex('/Edge?\\/(14[8-9]|1[5-9]\\d|[2-9]\\d\\d|\\d{4,})\\.\\d+/'))
       ).toBe(
         '/Edge?\\/(14[89]|1[5-9]\\d|[2-9]\\d\\d|\\d{4,})\\.\\d+/'
+      )
+    })
+  })
+
+  describe('trimRegexMatch', () => {
+    it('should remove optional parts at the end', () => {
+      expect(
+        toString(trimRegexMatch('/Firefox\\/1(\\.\\d+|)/'))
+      ).toBe(
+        '/Firefox\\/1/'
+      )
+    })
+
+    it('should remove extra repeats at the start and at the end', () => {
+      expect(
+        toString(trimRegexMatch('/\\d+Safari\\/\\d+/'))
+      ).toBe(
+        '/\\dSafari\\/\\d/'
+      )
+    })
+
+    it('should trim alternatives of the group at the end', () => {
+      expect(
+        toString(trimRegexMatch('/OS (1[._]\\d+|2)([._]\\d+|)/'))
+      ).toBe(
+        '/OS (1[._]\\d|2)/'
+      )
+    })
+
+    it('should keep parts before assertions', () => {
+      expect(
+        toString(trimRegexMatch('/a(b|)(?=c)/'))
+      ).toBe(
+        '/a(b|)(?=c)/'
+      )
+
+      expect(
+        toString(trimRegexMatch('/a(b|)$/'))
+      ).toBe(
+        '/a(b|)$/'
+      )
+    })
+
+    it('should keep the end of version', () => {
+      expect(
+        toString(trimRegexMatch('/Firefox\\/140\\.0(\\D|$)/'))
+      ).toBe(
+        '/Firefox\\/140\\.0(\\D|$)/'
+      )
+    })
+
+    it('should keep regex which matches empty string', () => {
+      expect(
+        toString(trimRegexMatch('/a|b?/'))
+      ).toBe(
+        '/a|b?/'
       )
     })
   })
