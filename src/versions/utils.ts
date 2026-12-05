@@ -7,6 +7,7 @@ import type {
 import type { NodePath } from 'regexp-tree'
 import RegexpTree from 'regexp-tree'
 import type {
+  Semver,
   SemverRange,
   RangedSemver,
   SemverCompareOptions
@@ -166,9 +167,10 @@ export function getNumberPatternsPart(regex: string | RegExp | AstNode, numberPa
  * Ranged semver to regex patterns.
  * @param rangedVersion - Ranged semver.
  * @param options - Semver compare options.
+ * @param maxVersion - The highest version of the regex, higher versions match only up to it.
  * @returns Array of regex pattern.
  */
-export function rangedSemverToRegex(rangedVersion: RangedSemver, options: SemverCompareOptions) {
+export function rangedSemverToRegex(rangedVersion: RangedSemver, options: SemverCompareOptions, maxVersion?: Semver) {
   const {
     ignoreMinor,
     ignorePatch,
@@ -184,6 +186,17 @@ export function rangedSemverToRegex(rangedVersion: RangedSemver, options: Semver
 
   if (allowHigherVersions) {
     const numberPatterns: Expression[][] = []
+    const starts = rangedVersion.map(range => (
+      Array.isArray(range)
+        ? range[0]
+        : range
+    ))
+    // A part is bounded by the highest version only while the parts before it are the same
+    const getMax = (i: number) => (
+      maxVersion && starts.slice(0, i).every((part, j) => part === maxVersion[j])
+        ? maxVersion[i]
+        : Infinity
+    )
     let prevWasZero = true
     let d = 0
     let start = 0
@@ -204,7 +217,7 @@ export function rangedSemverToRegex(rangedVersion: RangedSemver, options: Semver
         return NumberPatternNode()
       }
 
-      return rangeToRegex(start + d)
+      return rangeToRegex(start + d, getMax(i))
     }
 
     for (let i = ignoreIndex - 1; i >= 0; i--) {
@@ -213,7 +226,11 @@ export function rangedSemverToRegex(rangedVersion: RangedSemver, options: Semver
       }
 
       prevWasZero = false
-      numberPatterns.push(rangedVersion.map(createMapper(i)))
+
+      if (starts[i] + d <= getMax(i)) {
+        numberPatterns.push(rangedVersion.map(createMapper(i)))
+      }
+
       d = 1
     }
 
