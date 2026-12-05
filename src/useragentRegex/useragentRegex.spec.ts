@@ -95,6 +95,42 @@ describe('UserAgentRegex', () => {
   })
 
   describe('getUserAgentRegex', () => {
+    describe('allowHigherVersions', () => {
+      const ie11 = 'Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko'
+      const presto = (version: string) => `Opera/9.80 (Windows NT 6.1; WOW64) Presto/2.12.388 Version/${version}`
+      const opera = (version: number) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/${version}.0.0.0`
+
+      it('should match higher versions in other regexes of the browser', () => {
+        expect(getUserAgentRegex({
+          browsers: 'ie 9',
+          allowHigherVersions: true
+        }).test(ie11)).toBe(true)
+        expect(getUserAgentRegex({
+          browsers: 'opera 12',
+          allowHigherVersions: true
+        }).test(opera(100))).toBe(true)
+      })
+
+      it('should match higher versions in a regex with the highest version', () => {
+        expect(getUserAgentRegex({
+          browsers: 'opera 11',
+          allowHigherVersions: true
+        }).test(presto('12.16'))).toBe(true)
+      })
+
+      it('should not match versions between the requested ones with allowVersionsGap', () => {
+        const regex = getUserAgentRegex({
+          browsers: 'opera 12, opera 120',
+          allowHigherVersions: true,
+          allowVersionsGap: true
+        })
+
+        expect(regex.test(presto('12.10'))).toBe(false)
+        expect(regex.test(opera(100))).toBe(false)
+        expect(regex.test(opera(130))).toBe(true)
+      })
+    })
+
     describe('allowVersionsGap', () => {
       const chrome = (version: number) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`
       const firefox = (version: number) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:${version}.0) Gecko/20100101 Firefox/${version}.0`

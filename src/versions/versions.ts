@@ -8,6 +8,7 @@ import type {
   BrowserVersionedRegex
 } from '../useragent/types.js'
 import type {
+  Semver,
   RangedSemver,
   SemverCompareOptions
 } from '../semver/index.js'
@@ -66,23 +67,27 @@ function splitNewestVersion(versions: RangedSemver[]) {
  * @param regex - Target regex.
  * @param versions - Ranged semvers.
  * @param options - Semver compare options.
+ * @param maxVersion - The highest version of the regex, higher versions match only up to it.
  * @returns Regex with given versions.
  */
 export function applyVersionsToRegex(
   regex: string | RegExp | AstRegExp,
   versions: RangedSemver[],
-  options: SemverCompareOptions
+  options: SemverCompareOptions,
+  maxVersion?: Semver
 ): AstRegExp
 export function applyVersionsToRegex<T extends AstNode>(
   regex: T,
   versions: RangedSemver[],
-  options: SemverCompareOptions
+  options: SemverCompareOptions,
+  maxVersion?: Semver
 ): T
 
 export function applyVersionsToRegex(
   regex: string | RegExp | AstNode,
   versions: RangedSemver[],
-  options: SemverCompareOptions
+  options: SemverCompareOptions,
+  maxVersion?: Semver
 ) {
   const {
     allowHigherVersions,
@@ -122,7 +127,7 @@ export function applyVersionsToRegex(
       return rangedSemverToRegex(version, {
         ...options,
         allowHigherVersions: isOpen
-      }).map((parts) => {
+      }, maxVersion).map((parts) => {
         const versionParts = parts.slice(0, maxRequiredPartsCount)
         const alternative = replaceNumberPatterns(
           AlternativeNode(clone(numberPatternsPart)),
@@ -220,9 +225,9 @@ export function applyVersionsToRegexes(
         versionsListToRanges(matchedVersions),
         {
           ...options,
-          ...compareOptions,
-          allowHigherVersions: !maxVersion && options.allowHigherVersions
-        }
+          ...compareOptions
+        },
+        maxVersion
       )
     }
 

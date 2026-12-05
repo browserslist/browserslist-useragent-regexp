@@ -376,6 +376,51 @@ describe('Versions', () => {
           allowHigherVersions: true
         }
 
+        it('should not go above the highest version', () => {
+          expect(
+            rangedSemverToRegex(
+              [
+                11,
+                0,
+                0
+              ],
+              allowHigherOptions,
+              [
+                12,
+                15,
+                0
+              ]
+            ).map(_ => _.map(toString))
+          ).toEqual([
+            [
+              '1[12]',
+              '\\d+',
+              '\\d+'
+            ]
+          ])
+          expect(
+            rangedSemverToRegex(
+              [
+                12,
+                1,
+                0
+              ],
+              allowHigherOptions,
+              [
+                12,
+                15,
+                0
+              ]
+            ).map(_ => _.map(toString))
+          ).toEqual([
+            [
+              '12',
+              '([1-9]|1[0-5])',
+              '\\d+'
+            ]
+          ])
+        })
+
         it('should return ranged major ray', () => {
           expect(
             rangedSemverToRegex(
