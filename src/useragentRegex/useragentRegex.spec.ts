@@ -128,6 +128,17 @@ describe('UserAgentRegex', () => {
         expect([103, 114].filter(version => firefoxRegex.test(firefox(version)))).toEqual([])
       })
 
+      it('should not match versions between the requested ones which differ only in the major', () => {
+        const safari = (version: string) => `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Safari/605.1.15`
+        const safariRegex = getUserAgentRegex({
+          browsers: ['safari 14.1', 'safari 15.1'],
+          allowHigherVersions: true,
+          allowVersionsGap: true
+        })
+
+        expect(['14.1', '14.5', '15.0', '15.1', '15.4'].filter(version => safariRegex.test(safari(version)))).toEqual(['14.1', '15.1', '15.4'])
+      })
+
       it('should not match versions lower than the requested ones', () => {
         expect(chromeRegex.test(chrome(40))).toBe(false)
         expect(firefoxRegex.test(firefox(101))).toBe(false)

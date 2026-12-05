@@ -32,6 +32,36 @@ import {
 } from './utils.js'
 
 /**
+ * Split the newest version off the newest range, so higher versions match only above it:
+ * 14.1 and 15.1 make one range, `[[14, 15], 1, 0]`, but 15.0 between them isn't requested.
+ * @param versions - Ranged semvers, sorted.
+ * @returns Ranged semvers with the newest version as the last one.
+ */
+function splitNewestVersion(versions: RangedSemver[]) {
+  const newestRange = versions[versions.length - 1]
+  const rangeIndex = newestRange.findIndex(part => Array.isArray(part))
+
+  if (rangeIndex === -1) {
+    return versions
+  }
+
+  const [from, to] = newestRange[rangeIndex] as [number, number]
+  const rest = newestRange.slice() as RangedSemver
+  const newest = newestRange.slice() as RangedSemver
+
+  rest[rangeIndex] = to - 1 === from
+    ? from
+    : [from, to - 1]
+  newest[rangeIndex] = to
+
+  return [
+    ...versions.slice(0, -1),
+    rest,
+    newest
+  ]
+}
+
+/**
  * Apply ranged sevmers to the regex.
  * @param regex - Target regex.
  * @param versions - Ranged semvers.
@@ -59,9 +89,11 @@ export function applyVersionsToRegex(
     allowVersionsGap
   } = options
   const regexAst = parseRegex(regex)
-  const finalVersions = allowHigherVersions && !allowVersionsGap && versions.length
-    ? [versions[0]]
-    : versions
+  const finalVersions = !allowHigherVersions || !versions.length
+    ? versions
+    : allowVersionsGap
+      ? splitNewestVersion(versions)
+      : [versions[0]]
   const lastVersionIndex = finalVersions.length - 1
   const maxRequiredPartsCount = finalVersions.reduce(
     (maxRequiredPartsCount, version) => Math.max(
@@ -84,7 +116,7 @@ export function applyVersionsToRegex(
   const bounds: VersionBound[] = []
   const alternatives = finalVersions.flatMap(
     (version, i) => {
-      // Only the newest range is open to higher versions, so the gaps between ranges stay unmatched
+      // Only the newest version is open to higher versions, so the gaps between requested versions stay unmatched
       const isOpen = allowHigherVersions && i === lastVersionIndex
 
       return rangedSemverToRegex(version, {
