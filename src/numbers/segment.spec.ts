@@ -204,6 +204,15 @@ describe('Numbers', () => {
           '2[0-4]\\d'
         ])
       })
+
+      it('should fill numbers with zeros to the given digits count', () => {
+        expect(
+          segmentToNumberPatterns(5, 99, 3).map(toString)
+        ).toEqual([
+          '00[5-9]',
+          '0[1-9]\\d'
+        ])
+      })
     })
   })
 })
