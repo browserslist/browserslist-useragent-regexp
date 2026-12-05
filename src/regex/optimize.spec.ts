@@ -83,5 +83,13 @@ describe('Regex', () => {
         '/[.[]/'
       )
     })
+
+    it('should not combine repeating patterns', () => {
+      expect(
+        toString(optimizeRegex('/Edge?\\/(14[8-9]|1[5-9]\\d|[2-9]\\d\\d|\\d{4,})\\.\\d+/'))
+      ).toBe(
+        '/Edge?\\/(14[89]|1[5-9]\\d|[2-9]\\d\\d|\\d{4,})\\.\\d+/'
+      )
+    })
   })
 })
