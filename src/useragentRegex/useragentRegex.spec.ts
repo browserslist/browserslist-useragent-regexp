@@ -95,6 +95,16 @@ describe('UserAgentRegex', () => {
   })
 
   describe('getUserAgentRegex', () => {
+    it('should match nothing without an empty class when no browser has a regex', () => {
+      const regex = getUserAgentRegex({
+        browsers: 'node 20'
+      })
+
+      // RE2 doesn't compile an empty class, `[]`
+      expect(regex.source).toBe('[^\\S\\s]')
+      expect(regex.test('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')).toBe(false)
+    })
+
     describe('allowHigherVersions', () => {
       const ie11 = 'Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko'
       const presto = (version: string) => `Opera/9.80 (Windows NT 6.1; WOW64) Presto/2.12.388 Version/${version}`

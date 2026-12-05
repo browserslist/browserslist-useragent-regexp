@@ -113,9 +113,14 @@ export function DisjunctionNode(...expressions: (Expression | Expression[])[]): 
   const exprs = concat(expressions).filter(Boolean)
 
   if (exprs.length === 0) {
+    // Matches nothing, while RE2 doesn't compile an empty class, `[]`
     return {
       type: 'CharacterClass',
-      expressions: []
+      negative: true,
+      expressions: [
+        MetaCharNode('\\s'),
+        MetaCharNode('\\S')
+      ]
     }
   } else if (exprs.length === 1) {
     return exprs[0]
