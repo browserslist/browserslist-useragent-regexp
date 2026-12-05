@@ -18,6 +18,7 @@ import { versionsListToRanges } from '../browsers/index.js'
 import {
   AlternativeNode,
   DisjunctionCapturingGroupNode,
+  NumberPatternNode,
   parseRegex,
   visitors
 } from '../regex/index.js'
@@ -123,15 +124,21 @@ export function applyVersionsToRegex(
     (version, i) => {
       // Only the newest version is open to higher versions, so the gaps between requested versions stay unmatched
       const isOpen = allowHigherVersions && i === lastVersionIndex
+      const requiredPartsCount = getRequiredSemverPartsCount(version, options)
 
       return rangedSemverToRegex(version, {
         ...options,
         allowHigherVersions: isOpen
       }, maxVersion).map((parts) => {
-        const versionParts = parts.slice(0, maxRequiredPartsCount)
+        // Parts which the version doesn't require match any number, like zero subversions of 15 next to 16.4
+        const versionParts = parts.slice(0, maxRequiredPartsCount).map((part, j) => (
+          j < requiredPartsCount
+            ? part
+            : NumberPatternNode()
+        ))
         const alternative = replaceNumberPatterns(
           AlternativeNode(clone(numberPatternsPart)),
-          parts,
+          versionParts,
           maxRequiredPartsCount
         )
         const expressions = alternative.type === 'Alternative' && !versionParts.includes(alternative)
@@ -200,6 +207,51 @@ export function applyVersionsToRegex(
 }
 
 /**
+ * Compare ranged semvers by their first versions.
+ * @param a - Ranged semver.
+ * @param b - Other ranged semver.
+ * @returns Negative, zero or positive number, like for `sort`.
+ */
+function compareRangeStarts(a: RangedSemver, b: RangedSemver) {
+  for (let i = 0; i < a.length; i++) {
+    const partA = Array.isArray(a[i]) ? a[i][0] : a[i]
+    const partB = Array.isArray(b[i]) ? b[i][0] : b[i]
+
+    if (partA !== partB) {
+      return partA - partB
+    }
+  }
+
+  return 0
+}
+
+/**
+ * Merge versions to ranges apart for each count of parts they compare:
+ * with `allowZeroSubversions`, 15.0 compares only the major and 15.1 the minor too, so they don't make one range.
+ * @param versions - Semver versions, sorted.
+ * @param options - Semver compare options.
+ * @returns Ranged semvers, sorted by their first versions.
+ */
+function versionsToRanges(versions: Semver[], options: SemverCompareOptions) {
+  const versionsByPartsCount = new Map<number, Semver[]>()
+
+  versions.forEach((version) => {
+    const partsCount = getRequiredSemverPartsCount(version, options)
+    const sameCountVersions = versionsByPartsCount.get(partsCount)
+
+    if (sameCountVersions) {
+      sameCountVersions.push(version)
+    } else {
+      versionsByPartsCount.set(partsCount, [version])
+    }
+  })
+
+  return Array.from(versionsByPartsCount.values(), versionsListToRanges)
+    .flat()
+    .sort(compareRangeStarts)
+}
+
+/**
  * Apply browser versions to info objects.
  * @param browserRegexes - Objects with requested browser version and regex.
  * @param options - Semver compare options.
@@ -220,13 +272,15 @@ export function applyVersionsToRegexes(
     let regexAst = parseRegex(sourceRegex)
 
     if (!version) {
+      const versionsOptions = {
+        ...options,
+        ...compareOptions
+      }
+
       regexAst = applyVersionsToRegex(
         regexAst,
-        versionsListToRanges(matchedVersions),
-        {
-          ...options,
-          ...compareOptions
-        },
+        versionsToRanges(matchedVersions, versionsOptions),
+        versionsOptions,
         maxVersion
       )
     }
