@@ -284,6 +284,10 @@ if (!isbot(navigator.userAgent) && !supportedBrowsers.test(navigator.userAgent))
 
 WebViews on iPadOS and macOS send a user agent without a browser version, like `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)`: Apple froze both the macOS and the WebKit versions in it. The regex can't match such a user agent by version, so it doesn't match it. In your own app you can add the version to the WebView's user agent, for example with `applicationNameForUserAgent` of `WKWebViewConfiguration`.
 
+## RE2
+
+The regexes have no lookarounds and backreferences, so they work with [RE2](https://github.com/google/re2/wiki/Syntax) too, like Go's `regexp`.
+
 ## Other
 
 - [Supported browsers](https://github.com/browserslist/browserslist-useragent#supported-browsers)
