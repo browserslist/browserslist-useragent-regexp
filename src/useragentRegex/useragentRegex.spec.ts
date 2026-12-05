@@ -175,6 +175,32 @@ describe('UserAgentRegex', () => {
         expect(regexWithHigherVersions.test(chrome(84))).toBe(true)
         expect(regexWithHigherVersions.test(chrome(85))).toBe(false)
       })
+
+      describe('ignored version parts', () => {
+        const android = (version: string) => `Mozilla/5.0 (Linux; U; Android ${version}; en-us; Nexus 5 Build/KOT49H) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30`
+        const ios = (version: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${version} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1`
+        const androidRegex = getUserAgentRegex({
+          browsers: 'android 4.4',
+          unsupported: true
+        })
+        const iosRegex = getUserAgentRegex({
+          browsers: 'ios_saf 18.5-18.7',
+          unsupported: true,
+          ignoreMinor: true
+        })
+
+        it('should not match the selected versions', () => {
+          expect(androidRegex.test(android('4.4.2'))).toBe(false)
+          expect(iosRegex.test(ios('18_6'))).toBe(false)
+        })
+
+        it('should match the unsupported versions', () => {
+          expect(androidRegex.test(android('4.4.3'))).toBe(true)
+          expect(androidRegex.test(android('4.1.2'))).toBe(true)
+          expect(iosRegex.test(ios('18_3'))).toBe(true)
+          expect(iosRegex.test(ios('17_1'))).toBe(true)
+        })
+      })
     })
   })
 }, 5 * 60 * 1000)

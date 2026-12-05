@@ -1,5 +1,8 @@
 import type { SemverCompareOptions } from '../semver/index.js'
-import { getRegexesForBrowsers } from '../useragent/index.js'
+import {
+  getRegexesForBrowsers,
+  excludeSelectedVersions
+} from '../useragent/index.js'
 import {
   getBrowsersList,
   mergeBrowserVersions
@@ -37,7 +40,20 @@ export function getPreUserAgentRegexes(options: UserAgentRegexOptions = {}) {
 
   const browsersList = getBrowsersList(finalOptions)
   const mergedBrowsers = mergeBrowserVersions(browsersList)
-  const sourceRegexes = getRegexesForBrowsers(mergedBrowsers, finalOptions)
+  let sourceRegexes = getRegexesForBrowsers(mergedBrowsers, finalOptions)
+
+  // Ignored version parts must not make unsupported versions equal to selected ones
+  if (finalOptions.unsupported) {
+    sourceRegexes = excludeSelectedVersions(
+      sourceRegexes,
+      mergeBrowserVersions(getBrowsersList({
+        ...finalOptions,
+        unsupported: false
+      })),
+      finalOptions
+    )
+  }
+
   const versionedRegexes = applyVersionsToRegexes(sourceRegexes, finalOptions)
 
   return versionedRegexes
