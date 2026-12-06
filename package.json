@@ -78,7 +78,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "browserslist": "^4.22.2",
     "clean-publish": "^7.1.0",
-    "commitizen": "^5.0.0",
+    "commitizen": "^6.0.0",
     "del-cli": "^8.0.1",
     "nano-staged": "^1.0.2",
     "oxlint": "^1.96.0",
