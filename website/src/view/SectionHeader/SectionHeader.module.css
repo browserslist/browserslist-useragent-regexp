@@ -1,0 +1,29 @@
+/* SectionHeader: a section's heading and its controls in one row, which wraps when narrow. Two
+   use it in the playground: the regex's (“Regex: 556 characters”, the format and the copy
+   button) and the user agent check's (“Test a user agent” and the sample). browsersl.ist's
+   .Form_coverage (client/view/Form/Form.css), which held the coverage's heading and the region,
+   on the system's tokens; in the mockup .Form_coverage with .Form_output (view/Form/Form.css)
+   and .Agent_header (view/Agent/Agent.css). The heading is the playground's title */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* New: the controls, kept together when the row wraps (the mockup's .Form_output) */
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+/* New: a message under the actions, such as a refused copy (CopyButton_refusal): a row of its
+   own, 8px under them, where the header's rows stand 16px apart (the mockup's .Form_refused).
+   It is what the message slot holds, after the actions */
+.actions ~ * {
+  flex-basis: 100%;
+  margin: calc(var(--space-8) - var(--space-16)) 0 0;
+}

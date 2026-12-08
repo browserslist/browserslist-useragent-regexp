@@ -1,0 +1,73 @@
+/* Playground: browsersl.ist's Interactive, the tool's column (F21). It holds the title, the Form,
+   the Hedgehog of an empty query, the result area and the one live status. Wider than
+   breakpoint-md it stands fixed on the right half, as tall as the window, and scrolls on its own;
+   narrower, it stacks under the intro. Like browsersl.ist's other columns (Intro, Docs, Footer),
+   it places itself on the page: the page has no layout block of its own */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  /* browsersl.ist's, kept for the sync: inert, as the body is no flex container */
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: var(--block-width);
+  padding: var(--block-padding);
+  background-color: var(--bg-muted);
+
+  @media (width > 740px) {
+    position: fixed;
+    top: 0;
+
+    /* Hide scrollbar */
+    right: calc(-1 * (100vw - 100%));
+    height: 100vh;
+    overflow-y: scroll;
+    /* New: focus scrolls a stop a target's height clear of the column's bottom edge, as the
+       root's scroll does (base.css, decisions R-AX-3) */
+    scroll-padding-block-end: var(--size-target);
+
+    :is(body[data-without-docs]) & {
+      right: calc(50% - var(--block-width) / 2);
+    }
+  }
+}
+
+/* New: the page's name, an h1 only assistive technology reads, at the playground's top while the
+   intro is hidden with the docs, so the page keeps its h1 (decisions R-A4). VisuallyHidden draws it
+   on the same element; this rule sets nothing VisuallyHidden sets, it only takes the name away
+   while the intro's h1 shows */
+.name {
+  :is(body:not([data-without-docs])) & {
+    display: none;
+  }
+}
+
+/* New: stacked under the intro, the playground keeps a screen's room until its first result, so
+   the docs below don't stand in view and then jump down when the library arrives */
+.root[data-starting] {
+  @media (width <= 740px) {
+    min-height: 100vh;
+  }
+}
+
+/* Changed: browsersl.ist's results container, Browsers with Browsers_scroll, in one element and
+   without its table, as browsersl.ist itself shows the query's browsers and their audience. It
+   holds the regex, the visitor's verdict, the user agent check and the Versions line. It takes
+   the column's room left, and lays its parts in a column, so the Versions line's own auto margin
+   puts it at the foot (C-Playground-2) */
+.result {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+}
+
+/* The result places its parts, which place themselves nowhere: the visitor's verdict 16px under
+   the regex's block, as a column's groups stand, and the user agent check, a new part, 32px
+   under the verdict (decisions R-C-Verdict-1, R-C-UserAgentCheck-1) */
+.result > .visitorVerdict {
+  margin-top: var(--space-16);
+}
+
+.result > .userAgentCheck {
+  margin-top: var(--space-32);
+}

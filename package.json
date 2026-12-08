@@ -34,7 +34,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "directory": "package"
+    "directory": "package",
+    "linkDirectory": false
   },
   "files": [
     "dist"
@@ -53,6 +54,9 @@
     "test:size": "size-limit",
     "test": "run -p lint test:unit test:types",
     "build:demo": "mkdir -p docs && node examples/buildDemo > docs/index.html && cp docs/index.html docs/demo.html && cp -R examples/demojs/ docs/demojs/",
+    "docs:dev": "pnpm --filter website dev",
+    "docs:build": "pnpm --filter website build",
+    "docs:preview": "pnpm --filter website preview",
     "commit": "cz",
     "updateGitHooks": "simple-git-hooks"
   },

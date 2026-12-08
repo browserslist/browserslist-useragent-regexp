@@ -1,0 +1,20 @@
+---
+/**
+ * CopyButton's refusal: says a copy was refused, and that the text is selected to copy by hand.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './CopyButton.module.css'
+
+interface Props extends HTMLAttributes<'p'> {
+  /** In a warning: the warning's text. */
+  variant?: 'warning'
+}
+
+const {
+  variant,
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<p class:list={[styles.refusal, variant && styles[variant], className]} {...attributes}><slot /></p>

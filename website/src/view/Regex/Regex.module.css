@@ -1,0 +1,198 @@
+/* Regex: the whole regex in the chosen format, then its legend (Legend) and a note. New, in
+   browsersl.ist's language: ConfigLink.is-pre's block shape and the code chip's tint, in the
+   text color, as it is no link. In the RegExp and JS module formats its syntax steps back and
+   each browser group's parts are underlined in the group's color (decisions H32 to H37). The
+   regex wraps anywhere, the CLI command and the JS API call between their words, and it never
+   scrolls sideways. The mockup's view/Regex/Regex.css */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.code {
+  /* One-off: Martian Mono's condensed width, from the range its @font-face declares (base.css),
+     so the whole regex stands beside the query on a laptop's screen */
+  --regex-font-stretch: 75%;
+
+  padding: var(--space-12);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-light);
+  font-stretch: var(--regex-font-stretch);
+  /* 20px lines, where code takes 22px, so the whole regex fits the first screen (decisions F20) */
+  line-height: var(--line-height-20);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  /* Every line full: a regex has no words to keep whole (decisions H29) */
+  word-break: break-all;
+  background-color: var(--bg-code);
+  border-radius: var(--radius-md);
+
+  & code {
+    font: inherit;
+  }
+
+  /* The CLI command and the JS API call have words, so their lines break between them, and
+     inside a word only where it is longer than a line (decisions R-S7) */
+  &[data-wrap-words] {
+    word-break: normal;
+  }
+}
+
+/* The regex's syntax steps back: escapes, the groups' parentheses, the alternation bars,
+   quantifiers, anchors and the slashes. Browser names, version digits and character classes
+   keep the text color. The script marks the tokens and the parts below as custom highlights,
+   which leave the text one text node: the regex breaks into the same lines as plain text */
+.code code::highlight(regex-syntax) {
+  color: var(--text-syntax);
+}
+
+/* A browser group's parts, underlined in the group's color, as its name in the legend. The
+   underline lies in the leading between two lines: 13px Martian Mono on 20px lines has its
+   descenders end 3px under the baseline and the next line's tallest glyphs start 8px under it,
+   so a 2px line 4px under the baseline clears both. Safari draws a highlight's underline with
+   the element's thickness, offset and skip-ink, not the highlight's own, so the element carries
+   them too: with no line of its own, it draws nothing */
+.code code {
+  text-decoration-thickness: var(--size-group-underline);
+  text-underline-offset: var(--size-group-underline-offset);
+  text-decoration-skip-ink: none;
+
+  &::highlight(regex-chrome),
+  &::highlight(regex-safari),
+  &::highlight(regex-firefox),
+  &::highlight(regex-edge),
+  &::highlight(regex-samsung),
+  &::highlight(regex-opera),
+  &::highlight(regex-ie),
+  &::highlight(regex-other) {
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--size-group-underline);
+    text-underline-offset: var(--size-group-underline-offset);
+    text-decoration-skip-ink: none;
+  }
+
+  &::highlight(regex-chrome) {
+    text-decoration-color: var(--browser-chrome);
+  }
+
+  &::highlight(regex-safari) {
+    text-decoration-color: var(--browser-safari);
+  }
+
+  &::highlight(regex-firefox) {
+    text-decoration-color: var(--browser-firefox);
+  }
+
+  &::highlight(regex-edge) {
+    text-decoration-color: var(--browser-edge);
+  }
+
+  &::highlight(regex-samsung) {
+    text-decoration-color: var(--browser-samsung);
+  }
+
+  &::highlight(regex-opera) {
+    text-decoration-color: var(--browser-opera);
+  }
+
+  &::highlight(regex-ie) {
+    text-decoration-color: var(--browser-ie);
+  }
+
+  &::highlight(regex-other) {
+    text-decoration-color: var(--browser-other);
+  }
+}
+
+/* Another group shown, previewed or pinned in the legend (data-shown, which the legend's script
+   sets): the underline keeps opacity-dimmed of its color, the text keeps its own */
+.root[data-shown]:not([data-shown='chrome']) code::highlight(regex-chrome) {
+  text-decoration-color: color-mix(in srgb, var(--browser-chrome) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='safari']) code::highlight(regex-safari) {
+  text-decoration-color: color-mix(in srgb, var(--browser-safari) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='firefox']) code::highlight(regex-firefox) {
+  text-decoration-color: color-mix(in srgb, var(--browser-firefox) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='edge']) code::highlight(regex-edge) {
+  text-decoration-color: color-mix(in srgb, var(--browser-edge) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='samsung']) code::highlight(regex-samsung) {
+  text-decoration-color: color-mix(in srgb, var(--browser-samsung) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='opera']) code::highlight(regex-opera) {
+  text-decoration-color: color-mix(in srgb, var(--browser-opera) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='ie']) code::highlight(regex-ie) {
+  text-decoration-color: color-mix(in srgb, var(--browser-ie) var(--opacity-dimmed), transparent);
+}
+
+.root[data-shown]:not([data-shown='other']) code::highlight(regex-other) {
+  text-decoration-color: color-mix(in srgb, var(--browser-other) var(--opacity-dimmed), transparent);
+}
+
+/* New: the note under the regex, in the caption style and text-secondary, such as the options
+   the CLI can't turn off. Its code takes the caption's lines */
+.note {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--text-secondary);
+  letter-spacing: var(--letter-spacing-small);
+
+  & code {
+    line-height: inherit;
+  }
+}
+
+/* Forced colors drop the block's tint, so it takes a border. Chrome would paint the custom
+   highlights as a selection there, so the block keeps its own colors, the system's text on the
+   system's ground. The syntax takes the text's color, the parts' underlines too, and a group
+   in the background loses its underline, so a preview still reads */
+@media (forced-colors: active) {
+  .code {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background-color: Canvas;
+    border: var(--size-border) solid CanvasText;
+  }
+
+  .code code {
+    &::highlight(regex-syntax) {
+      color: CanvasText;
+    }
+
+    &::highlight(regex-chrome),
+    &::highlight(regex-safari),
+    &::highlight(regex-firefox),
+    &::highlight(regex-edge),
+    &::highlight(regex-samsung),
+    &::highlight(regex-opera),
+    &::highlight(regex-ie),
+    &::highlight(regex-other) {
+      text-decoration-color: CanvasText;
+    }
+  }
+
+  .root[data-shown]:not([data-shown='chrome']) code::highlight(regex-chrome),
+  .root[data-shown]:not([data-shown='safari']) code::highlight(regex-safari),
+  .root[data-shown]:not([data-shown='firefox']) code::highlight(regex-firefox),
+  .root[data-shown]:not([data-shown='edge']) code::highlight(regex-edge),
+  .root[data-shown]:not([data-shown='samsung']) code::highlight(regex-samsung),
+  .root[data-shown]:not([data-shown='opera']) code::highlight(regex-opera),
+  .root[data-shown]:not([data-shown='ie']) code::highlight(regex-ie),
+  .root[data-shown]:not([data-shown='other']) code::highlight(regex-other) {
+    text-decoration-line: none;
+  }
+}

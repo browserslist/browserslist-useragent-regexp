@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './SectionHeader.module.css'
+
+type Props = HTMLAttributes<'div'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<!-- The section's title, then its actions, then a message under them -->
+<div class:list={[styles.root, className]} {...attributes}>
+  <slot />
+  <div class={styles.actions}>
+    <slot name="actions" />
+  </div>
+  <slot name="message" />
+</div>

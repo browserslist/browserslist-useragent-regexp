@@ -1,0 +1,15 @@
+---
+import styles from './Field.module.css'
+
+interface Props {
+  /** The control's name, shown before it. */
+  label: string
+}
+
+const { label } = Astro.props
+---
+
+<label class={styles.root}>
+  {label}
+  <slot />
+</label>

@@ -1,0 +1,156 @@
+/* The foundations: browsersl.ist's Base.css on the system's tokens, Martian Mono's face, a forced
+   scheme, the words only assistive technology needs, and the touch target. browsersl.ist's
+   colors.css is now tokens.json, whose colors the site loads as light-dark() pairs */
+
+/* A forced scheme: data-theme on the root picks the scheme of what the browser draws itself, the
+   native controls, the focus ring and the skip button's ButtonText, as the tokens' own pairs
+   follow it. With no data-theme, the root follows the system (decisions R-DSL-1) */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Martian Mono, the code's face. The width range stands here, as tokens.json's font record can't
+   carry it: the regex takes the condensed width (Regex) */
+@font-face {
+  font-family: 'Martian Mono';
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  /* From public/, beside its license; the build puts the base path before it */
+  src: url(/fonts/MartianMono-1.0.0.woff2) format('woff2');
+  font-display: swap;
+}
+
+/* The page's three columns share their gutter and, wider than breakpoint-md, their half of the
+   width: Intro, Docs and Footer on the left, Playground on the right.
+   New: what focus scrolls into view stops a target's height clear of the window's bottom edge,
+   as Playground's column does, so Firefox, which scrolls a stop only until some of it shows,
+   leaves no stop or ring under the edge (decisions R-AX-3) */
+:root {
+  --block-padding: var(--space-16) var(--space-24);
+  --block-width: initial;
+
+  scroll-padding-block-end: var(--size-target);
+
+  @media (width > 460px) {
+    --block-padding: var(--space-24) var(--space-32);
+  }
+
+  @media (width > 740px) {
+    --block-width: 50%;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+  accent-color: var(--accent);
+  background-color: var(--main-bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The body style */
+p {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-body);
+}
+
+/* The code style */
+code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-22);
+}
+
+/* A press shrinks what was pressed */
+a,
+button {
+  cursor: pointer;
+
+  &:active {
+    transform: scale(var(--scale-pressed));
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* VisuallyHidden: words only assistive technology needs, such as the live status and the
+   options' legend. It stands alone on its element: base.css loads first, so a component's class
+   on the same element would win over it */
+.VisuallyHidden {
+  --visually-hidden-size: 1px;
+
+  position: absolute;
+  width: var(--visually-hidden-size);
+  height: var(--visually-hidden-size);
+  padding: 0;
+  margin: calc(-1 * var(--visually-hidden-size));
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+/* New: TouchTarget, a hit area of size-target around a control drawn smaller, under a finger
+   only. It draws nothing: the press lands on the control's own ::after. Put it on the control
+   itself, never on a wrapper; it takes the control's ::after and makes it a containing block */
+@media (pointer: coarse) {
+  .TouchTarget {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--size-target));
+      height: max(100%, var(--size-target));
+      content: '';
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* A select draws no ::after in Chrome or Firefox, so its hit area is a transparent border round
+     its look, its margin pulled back by as much: its look and its row stay where they were. Its
+     ground stays inside the border, its corners grow by the border so the look keeps radius-sm,
+     and the focus ring is pulled back onto the look. It takes the system's select, size-control
+     high with radius-sm corners (Select). Forced colors paint the border: there it takes the
+     page's Canvas, wider by the select's edge, which an outline draws on its last pixel until
+     the browser's ring takes the outline's place (decisions R-F17-TouchTarget) */
+  select.TouchTarget {
+    --touch-target-size-border: calc((var(--size-target) - var(--size-control)) / 2);
+
+    height: var(--size-target);
+    margin: calc(-1 * var(--touch-target-size-border));
+    border: var(--touch-target-size-border) solid transparent;
+    border-radius: calc(var(--radius-sm) + var(--touch-target-size-border));
+    background-clip: padding-box;
+    outline-offset: calc(-1 * var(--touch-target-size-border));
+
+    @media (forced-colors: active) {
+      border: calc(var(--touch-target-size-border) + var(--size-border)) solid Canvas;
+      outline: var(--size-border) solid CanvasText;
+      outline-offset: calc(-1 * (var(--touch-target-size-border) + var(--size-border)));
+
+      &:focus-visible {
+        outline: revert;
+      }
+    }
+  }
+}

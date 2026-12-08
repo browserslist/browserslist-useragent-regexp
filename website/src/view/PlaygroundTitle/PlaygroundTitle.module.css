@@ -1,0 +1,8 @@
+/* PlaygroundTitle: the playground's headings, in the title style: “Compile a regex”, and its
+   sections' headings, “Regex: 556 characters” and “Test a user agent” (SectionHeader) */
+.root {
+  margin: 0;
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-26);
+}

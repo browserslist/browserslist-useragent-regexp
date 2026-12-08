@@ -1,0 +1,10 @@
+/* Field: browsersl.ist's Form_region, a label with its control in one line: “Format” and its
+   Select, “Sample” and its Select. The label is the root, so its words name the control and a
+   press on them focuses it. When the row is narrow, the control wraps under its words. The words
+   take the row's type */
+.root {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+}

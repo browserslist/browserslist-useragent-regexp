@@ -1,0 +1,63 @@
+/* Alert: browsersl.ist's message about the query, on a ground of its status: an error (the library
+   rejects the query, or the page can't compile) or a warning (a query this page can't run, a regex
+   that matches nothing). A warning may hold an action at its end and a command under its words */
+.root {
+  /* Changed: 12px on all four sides, browsersl.ist's 14px snapped to the spacing steps
+     (decisions R-F19-Alert) */
+  padding: var(--space-12);
+  margin-bottom: var(--space-8);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.error {
+    background: var(--bg-error);
+  }
+
+  &.warning {
+    display: flex;
+    /* New: a longer action than “Fix” goes under the message when the row is narrow */
+    flex-wrap: wrap;
+    /* 12px between the rows. Beside the words, the action stands 8px after them, past its
+       own pull of half the inset; a gap, so it stands at the row's start when it wraps
+       (C-Alert-2, R-F19-Alert) */
+    gap: var(--space-12) calc(var(--space-8) + var(--space-12) / 2);
+    justify-content: space-between;
+    background: var(--bg-warning);
+  }
+}
+
+/* The action, in a corner of the warning: pulled into the inset by half of it, so it stands
+   6px from both edges of its corner. Beside the words that is the top end corner; under them,
+   on a narrow row, the bottom start one (C-Alert-2, R-F19-Alert) */
+.action {
+  align-self: flex-start;
+  margin: calc(var(--space-12) / -2);
+}
+
+/* New: the words of a warning with an action. They keep 15em before the action wraps under them */
+.description {
+  /* One-off: the words' room before the action wraps */
+  --alert-size-description: 15em;
+
+  flex: 1 1 var(--alert-size-description);
+}
+
+/* New: the CLI command in a warning, under its words. Its long words, such as the package's name,
+   break anywhere rather than overflow */
+.command {
+  margin-top: var(--space-8);
+  overflow-wrap: anywhere;
+}
+
+/* New: forced colors drop the alerts' grounds, so they take a border */
+@media (forced-colors: active) {
+  .root {
+    border: var(--size-border) solid CanvasText;
+  }
+}

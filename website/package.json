@@ -1,0 +1,38 @@
+{
+  "name": "website",
+  "type": "module",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Website of browserslist-useragent-regexp: the docs and a playground that compiles queries in the browser.",
+  "author": "dangreen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/browserslist/browserslist-useragent-regexp.git",
+    "directory": "website"
+  },
+  "bugs": {
+    "url": "https://github.com/browserslist/browserslist-useragent-regexp/issues"
+  },
+  "scripts": {
+    "clear": "del ./.astro ./dist",
+    "dev": "astro dev",
+    "build": "run [ astro check ] [ astro build ]",
+    "preview": "astro preview",
+    "astro": "astro",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "astro": "^7.4.14",
+    "browserslist": "^4.29.6",
+    "browserslist-useragent-regexp": "workspace:^",
+    "regexp-tree": "^0.1.27"
+  },
+  "devDependencies": {
+    "lightningcss": "^1.33.0",
+    "typescript": "^6.0.3"
+  }
+}

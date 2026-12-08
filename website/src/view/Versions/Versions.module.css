@@ -1,0 +1,59 @@
+/* Versions: browsersl.ist's line at the bottom of the playground, in text-secondary: the
+   library's version, Browserslist's and Can I Use's, each a link to its changelog or package,
+   the compile's time, and the button that hides or shows the docs. browsersl.ist's
+   client/view/Versions/Versions.css on the system's tokens. It stands at the end of the
+   playground's result column, pushed to its bottom */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-12);
+  padding-top: var(--space-24);
+  padding-bottom: var(--space-4);
+  margin-top: auto;
+  color: var(--text-secondary);
+}
+
+/* The caption style. Changed: its tracking, where browsersl.ist's p takes the body style's
+   0.01em (decisions F20) */
+.item {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-small);
+
+  /* The docs' button stands at the line's end */
+  &.extra {
+    margin-left: auto;
+  }
+}
+
+/* A version's link, or the docs' button drawn as one. Changed: the button takes the line's type
+   and no padding, where browsersl.ist's keeps the browser's button font, so one line holds one
+   type (decisions C-Versions-3) */
+.link {
+  padding: 0;
+  font: inherit;
+  color: currentcolor;
+  text-decoration: underline;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+
+  &:hover,
+  &:focus {
+    color: var(--text-primary);
+  }
+
+  /* The browser's ring, 1px off the link, with small corners */
+  &:focus {
+    outline-offset: var(--size-focus-offset);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* The compile's time: a strong in text-primary, at the line's weight. browsersl.ist's
+   Versions_date, which holds its data's date there (decisions C-Versions-1) */
+.time {
+  font-weight: var(--font-weight-regular);
+  color: var(--text-primary);
+}

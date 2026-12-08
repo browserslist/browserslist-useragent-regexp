@@ -1,0 +1,18 @@
+/* Badges: browsersl.ist's links to the project's pages, a logo and a count or a name on the
+   muted ground: GitHub stars and npm downloads, and the secondary Ko-fi badge, in the intro; one
+   badge alone in the footer. browsersl.ist's client/view/Badges/Badges.css on the system's
+   tokens, with the mockup's Changed: parts. Under a finger a badge takes TouchTarget's 44px hit
+   area from its markup (decisions F17) */
+.root {
+  /* One-off: the three badges' room. Badge's container query names the same width, as a
+     query can't read a custom property */
+  --badges-size-basis: 216px;
+
+  display: flex;
+  flex-grow: 1;
+  gap: var(--space-8);
+  align-items: center;
+  /* Changed: the three badges' room, so they wrap under the longer name instead of squeezing */
+  flex-basis: var(--badges-size-basis);
+  container-type: inline-size;
+}

@@ -1,0 +1,33 @@
+/* Textarea: browsersl.ist's Form_textarea, the field a person types code into: the query (Form) and
+   the user agent (UserAgentCheck). Martian Mono in the field style, on the white ground of a control
+   on the column, with an edge in border-field and an 8px corner. A consumer that wants another
+   height sets it on its own part, as UserAgentCheck_textarea grows with the user agent from three
+   lines */
+.root {
+  /* One-off: five lines and the inset, the query's least height */
+  --textarea-size-min-height: calc(5 * var(--line-height-22) + 2 * var(--space-12));
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--textarea-size-min-height);
+  /* The 12px inset less the edge, which lies inside the field's numbers (decisions R-F16) */
+  padding: calc(var(--space-12) - var(--size-border));
+  font-family: var(--font-mono);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-22);
+  color: inherit;
+  resize: vertical;
+  background-color: var(--main-bg);
+  /* Changed: an edge, as the white ground alone doesn't set the field apart from the column
+     (decisions R-F16) */
+  border: var(--size-border) solid var(--border-field);
+  border-radius: var(--radius-md);
+}
+
+/* New: forced colors drop the field's ground, so its edge takes the text's color */
+@media (forced-colors: active) {
+  .root {
+    border-color: CanvasText;
+  }
+}

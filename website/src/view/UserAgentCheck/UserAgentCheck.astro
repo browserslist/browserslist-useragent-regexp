@@ -1,0 +1,35 @@
+---
+import Field from '../Field/Field.astro'
+import PlaygroundTitle from '../PlaygroundTitle/PlaygroundTitle.astro'
+import SectionHeader from '../SectionHeader/SectionHeader.astro'
+import Select from '../Select/Select.astro'
+import Textarea from '../Textarea/Textarea.astro'
+import Verdict from '../Verdict/Verdict.astro'
+import styles from './UserAgentCheck.module.css'
+
+interface Props {
+  /** The place its parent gives it. */
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section class:list={[styles.root, className]} aria-labelledby="agent_title">
+  <SectionHeader>
+    <PlaygroundTitle id="agent_title">Test a user agent</PlaygroundTitle>
+    <Field label="Sample" slot="actions">
+      <Select data-id="agent_sample" class={styles.sample} />
+    </Field>
+  </SectionHeader>
+  <Textarea
+    class={styles.textarea}
+    data-id="agent_textarea"
+    aria-labelledby="agent_title"
+    rows={3}
+    spellcheck="false"
+    autocomplete="off"
+    autocapitalize="off"
+  />
+  <Verdict data-id="verdict_agent" />
+</section>

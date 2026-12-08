@@ -1,0 +1,161 @@
+/* Docs: the library's README in browsersl.ist's docs format, on the left under the intro.
+   Plain h2 sections, muted section cards with an h3 title for reference items, h4 labels in
+   the overline style, lists, code blocks, query links (QueryLink) and folds (Disclosure).
+   browsersl.ist's client/view/Docs/Docs.css on the system's tokens, with the mockup's New: and
+   Changed: parts. The docs are prose: these rules style the bare elements inside .Docs. A
+   component inside keeps its own look: the folds' titles are left out of the headings' rules,
+   and the query links' blocks out of the code blocks' rule */
+.root {
+  /* One-off: a card's title */
+  --docs-font-size-card-title: 18px;
+  --docs-line-height-card-title: 24px;
+
+  box-sizing: border-box;
+  flex-grow: 1;
+  flex-basis: 0;
+  width: var(--block-width);
+  padding: var(--block-padding);
+
+  @media (width > 740px) {
+    padding-top: 0;
+  }
+
+  :is(body[data-without-docs]) & {
+    display: none;
+  }
+}
+
+/* A card: a reference item, such as an API method or the CLI's options. Changed: it stands inside
+   the column's text edge at every width, where browsersl.ist's pulls it out by its own inset on a
+   phone, so its words stand on the text edge: no painted box is pulled onto a text edge (decisions
+   C-Docs-2) */
+.root section {
+  padding: var(--space-16);
+  background-color: var(--bg-muted);
+  border-radius: var(--radius-md);
+
+  & + & {
+    margin-top: var(--space-24);
+  }
+}
+
+/* The title style; the bottom margin stays the browser's 0.83em */
+.root h2 {
+  margin-top: var(--space-32);
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-26);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+/* A card's title */
+.root h3:not(summary > h3) {
+  margin: 0;
+  font-size: var(--docs-font-size-card-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--docs-line-height-card-title);
+}
+
+.root p {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-22);
+}
+
+/* A label over what it names, such as “Example”: the overline style, 8px over it. Changed:
+   browsersl.ist's 10px, snapped to the scale (decisions F19). The top margin stays the browser's
+   1.33em */
+.root h4:not(summary > h4) {
+  margin-bottom: var(--space-8);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-16);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-small);
+}
+
+/* A fold (Disclosure) stands a section's room under what comes before it */
+.root summary {
+  margin-top: var(--space-24);
+}
+
+.root ul {
+  padding: 0;
+  margin: 0;
+}
+
+/* New: a card's list right under its title stands where a paragraph would */
+.root h3 + ul {
+  margin-top: var(--space-16);
+}
+
+/* New: code that isn't a query. QueryLink's block shape in the text color, so it doesn't look
+   clickable: muted on the page, main-bg on the muted cards, as the form's fields on the muted
+   playground. Changed: full width, where browsersl.ist's blocks shrink to their text; the
+   user's call on 2026-12-05 */
+.root pre:not(a > pre) {
+  box-sizing: border-box;
+  padding: var(--space-12);
+  margin: var(--space-16) 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background-color: var(--bg-muted);
+  border-radius: var(--radius-md);
+
+  & code {
+    font-weight: var(--font-weight-light);
+  }
+
+  .root section & {
+    background-color: var(--main-bg);
+  }
+
+  .root h4 + & {
+    margin-top: 0;
+  }
+
+  /* New: a block whose lines break at any character and fill to the edge, as the playground's
+     regex does: the generated regex, which has no words to keep whole. scripts/build-example.js
+     writes the class (decisions R-DSL-8) */
+  &.breakAll {
+    word-break: break-all;
+  }
+}
+
+/* A link in the docs' running text is inline, so a long one breaks with the text around it, on
+   the paragraph's lines, where browsersl.ist's inline-block moves whole to the next line and
+   leaves the line before it short. A press then doesn't shrink it, as a transform doesn't apply
+   to an inline box (decisions R-S6). A QueryLink, which carries data-query, keeps its chip */
+.root :is(p, li) > a:not([data-query]) {
+  display: inline;
+}
+
+/* Anchors stand clear of the window's top edge */
+.root h2[id],
+.root h3[id],
+.root details[id] {
+  scroll-margin-top: var(--space-24);
+}
+
+/* The body style, 4px apart. Changed: the body style's tracking, as a paragraph's, and 4px where
+   browsersl.ist's take none and 5px (decisions F20, F19) */
+.root li {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-body);
+  list-style: none;
+
+  & + & {
+    margin-top: var(--space-4);
+  }
+}
+
+/* New: code that never breaks, such as a CLI flag, so “--” doesn't stand alone at a line's end.
+   The docs' build marks the flags with data-nowrap (decisions R-DSL-8) */
+.root code[data-nowrap] {
+  white-space: nowrap;
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    // Each CSS module's classes are declared next to it, in X.module.d.css.ts
+    "allowArbitraryExtensions": true
+  },
+  "exclude": ["dist", "public"]
+}

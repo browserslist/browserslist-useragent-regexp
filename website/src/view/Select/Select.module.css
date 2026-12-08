@@ -1,0 +1,76 @@
+/* Select: browsersl.ist's Form_select, a native select drawn as a small white control with the
+   accent's words and an arrow: the format (SectionHeader) and the sample (UserAgentCheck). It is as
+   wide as its longest option, up to 200px, and cuts its words with an ellipsis past that. A consumer
+   lifts the cap on its own part, as UserAgentCheck_sample does for the samples' names */
+.root {
+  /* One-offs: browsersl.ist's widest select, the arrow's room at the end, and the arrow's place:
+     4px from the end, so the arrow keeps its distance from the words however wide the select
+     grows (decisions R-C-Select-2) */
+  --select-size-max-width: 200px;
+  --select-space-end: 1.25em;
+  --select-arrow-position: right var(--space-4) top 54%;
+  /* The arrow, browsersl.ist's picture per scheme in its own ink, #004DB1 in light and #81B7FF in
+     dark (assets/Select), inlined so the stylesheet needs no file (decisions R-DSL-2). A forced
+     scheme picks it first; with none forced, the system's scheme does, as the css-light-dark skill
+     draws pictures */
+  --select-arrow-light: url("data:image/svg+xml,%3Csvg width='12' height='12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23004DB1' d='M10.982 2.572H9.978a.215.215 0 0 0-.173.088L6 7.905 2.195 2.66a.215.215 0 0 0-.173-.088H1.018c-.087 0-.138.099-.087.17l4.722 6.51a.427.427 0 0 0 .692 0l4.723-6.51a.107.107 0 0 0-.086-.17Z'/%3E%3C/svg%3E");
+  --select-arrow-dark: url("data:image/svg+xml,%3Csvg width='12' height='12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%2381B7FF' d='M10.982 2.572H9.978a.215.215 0 0 0-.173.088L6 7.905 2.195 2.66a.215.215 0 0 0-.173-.088H1.018c-.087 0-.138.099-.087.17l4.722 6.51a.427.427 0 0 0 .692 0l4.723-6.51a.107.107 0 0 0-.086-.17Z'/%3E%3C/svg%3E");
+  --select-arrow: var(--select-arrow-light);
+
+  display: inline-block;
+  width: fit-content;
+  max-width: var(--select-size-max-width);
+  height: var(--size-control);
+  padding: var(--space-control-block-start) var(--select-space-end) var(--space-control-block-end)
+    var(--space-control-inline);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: inherit;
+  font-size: var(--font-size-16);
+  /* The browser's own select rule computes 400 too: set here, as the control style says */
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-control);
+  color: var(--accent);
+  white-space: nowrap;
+  /* New: a pointer, as on the copy button beside it (decisions R-DSL-5) */
+  cursor: pointer;
+  appearance: none;
+  background-color: var(--main-bg);
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: var(--select-arrow-position);
+  border: none;
+  border-radius: var(--radius-sm);
+
+  /* New: hovered, and focused from the keyboard, the copy button's look: the code's tint laid
+     over the white control, under the arrow (decisions H28, R-DSL-5). No press: a press opens the
+     browser's own list */
+  &:focus-visible {
+    background-image: var(--select-arrow), linear-gradient(var(--bg-code), var(--bg-code));
+    background-position: var(--select-arrow-position), 0 0;
+  }
+
+  @media (hover) {
+    &:hover {
+      background-image: var(--select-arrow), linear-gradient(var(--bg-code), var(--bg-code));
+      background-position: var(--select-arrow-position), 0 0;
+    }
+  }
+}
+
+:root[data-theme='dark'] .root {
+  --select-arrow: var(--select-arrow-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .root {
+    --select-arrow: var(--select-arrow-dark);
+  }
+}
+
+/* New: forced colors drop the select's ground, so its edge takes a border */
+@media (forced-colors: active) {
+  .root {
+    border: var(--size-border) solid CanvasText;
+  }
+}

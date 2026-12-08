@@ -1,0 +1,61 @@
+---
+import {
+  OPTIONS,
+  getOptionDisabledReason
+} from '../../lib/options.ts'
+import Disclosure from '../Disclosure/Disclosure.astro'
+import styles from './Options.module.css'
+
+// The defaults' state, which the script keeps: allowVersionsGap has no effect without
+// allowHigherVersions, so it starts disabled, with the reason under the grid
+const defaults = Object.fromEntries(OPTIONS.map(option => [option.key, option.default]))
+---
+
+<fieldset class={styles.root} data-id="options">
+  <legend class="VisuallyHidden">Options</legend>
+  <Disclosure title="Options" level={3} data-id="options_help">
+    <ul class={styles.descriptions}>
+      <li>
+        <code>unsupported</code> match the browsers the query talks about, in the versions it
+        doesn’t select.
+      </li>
+      <li><code>ignorePatch</code> ignore differences in patch browser numbers.</li>
+      <li><code>ignoreMinor</code> ignore differences in minor browser versions.</li>
+      <li>
+        <code>allowHigherVersions</code> for all the browsers in the query, match if the user agent
+        version is equal to or higher than the one the query selects.
+      </li>
+      <li>
+        <code>allowVersionsGap</code> with <code>allowHigherVersions</code>, match higher versions
+        only above the newest selected one, so versions between the selected ones don’t match.
+      </li>
+      <li>
+        <code>allowZeroSubversions</code> ignore match of patch or patch and minor, if they are 0.
+      </li>
+    </ul>
+  </Disclosure>
+  <div class={styles.grid}>
+    {
+      OPTIONS.map(({ key, default: checked }) => {
+        const disabled = Boolean(getOptionDisabledReason(key, defaults))
+
+        return (
+          <label class:list={[styles.item, 'TouchTarget']}>
+            <input
+              type="checkbox"
+              name={key}
+              class={styles.checkbox}
+              checked={checked}
+              disabled={disabled}
+              aria-describedby={disabled ? 'options_reason' : undefined}
+            />
+            <code>{key}</code>
+          </label>
+        )
+      })
+    }
+  </div>
+  <p class={styles.reason} id="options_reason" data-id="options_reason">
+    <code>allowVersionsGap</code> works with <code>allowHigherVersions</code>.
+  </p>
+</fieldset>

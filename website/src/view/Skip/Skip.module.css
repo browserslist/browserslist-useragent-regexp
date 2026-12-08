@@ -1,0 +1,29 @@
+/* Skip: browsersl.ist's skip button, the page's first stop for the keyboard. Unseen and taking
+   no room until it has focus, then shown over the intro's title; a press sends focus to the
+   query field. browsersl.ist's client/view/Skip/Skip.css on the system's tokens. It sets no
+   font family and no color: it keeps the browser's button font and ButtonText, as
+   browsersl.ist's (decisions F28). It stands out of the flow by its nature: it places itself
+   over the page, the one layer the page stacks */
+.root {
+  /* One-off: its layer over the page, which no scale owns: the page stacks nothing else */
+  --skip-z-index: 10;
+
+  position: absolute;
+  /* Changed: 24px from the top, over the intro's title, and 4px round its words, where
+     browsersl.ist's take 26px and 5px (decisions F19) */
+  top: var(--space-24);
+  left: var(--space-32);
+  z-index: var(--skip-z-index);
+  padding: var(--space-4);
+  overflow: hidden;
+  font-size: var(--font-size-16);
+  background: var(--bg-muted-hover);
+  border: none;
+  border-radius: var(--radius-sm);
+
+  &:not(:focus) {
+    width: 0;
+    height: 0;
+    opacity: 0%;
+  }
+}

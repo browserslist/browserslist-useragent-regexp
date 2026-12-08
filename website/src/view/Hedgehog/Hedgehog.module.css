@@ -1,0 +1,49 @@
+/* Hedgehog: the empty query's picture, browsersl.ist's hedgehog with a wheelbarrow full of
+   browser logos, and the words that say what to do. browsersl.ist's
+   client/view/Hedgehog/Hedgehog.css on the system's tokens, as the mockup's
+   view/Hedgehog/Hedgehog.css. It fills the playground's room under the form, its parts in the
+   middle */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-32) 0;
+  color: var(--text-secondary);
+
+  @media (width > 740px) {
+    gap: var(--space-32);
+    padding: 0;
+  }
+}
+
+/* The picture keeps the drawing's 380 by 316 frame, as its markup's width and height do */
+.image {
+  /* One-offs: the picture's width beside the docs, and its most height stacked under the intro */
+  --hedgehog-size-image: 380px;
+  --hedgehog-size-image-stacked: 300px;
+
+  max-width: 100%;
+  max-height: var(--hedgehog-size-image-stacked);
+  aspect-ratio: 380 / 316;
+  object-fit: contain;
+
+  @media (width > 740px) {
+    width: 100%;
+    max-width: var(--hedgehog-size-image);
+    max-height: none;
+  }
+}
+
+/* The body style, centered under the picture */
+.text {
+  /* One-off: the words' measure */
+  --hedgehog-size-text: 80%;
+
+  width: var(--hedgehog-size-text);
+  margin: 0;
+  text-align: center;
+}

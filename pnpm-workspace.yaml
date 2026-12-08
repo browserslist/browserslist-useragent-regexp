@@ -1,3 +1,5 @@
+packages:
+  - website
 autoInstallPeers: false
 allowBuilds:
   simple-git-hooks: true

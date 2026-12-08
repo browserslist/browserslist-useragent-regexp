@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './PlaygroundTitle.module.css'
+
+type Props = HTMLAttributes<'h2'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<h2 class:list={[styles.root, className]} {...attributes}><slot /></h2>

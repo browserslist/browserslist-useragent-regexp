@@ -1,0 +1,28 @@
+---
+/**
+ * Copies a code's text; CopyButton.ts does the copy. The slot holds its label, “Copied” stands in
+ * the same cell for a moment after a copy.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './CopyButton.module.css'
+
+interface Props extends HTMLAttributes<'button'> {
+  /** In a warning: the warning's action, in its colors. */
+  variant?: 'warning'
+}
+
+const {
+  variant,
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<button
+  type="button"
+  class:list={[styles.root, variant && styles[variant], 'TouchTarget', className]}
+  {...attributes}
+>
+  <span class={styles.label}><slot /></span>
+  <span class={styles.done} aria-hidden="true">Copied</span>
+</button>

@@ -1,0 +1,98 @@
+---
+import Alert from '../Alert/Alert.astro'
+import AlertAction from '../Alert/AlertAction.astro'
+import AlertCommand from '../Alert/AlertCommand.astro'
+import AlertDescription from '../Alert/AlertDescription.astro'
+import CopyButton from '../CopyButton/CopyButton.astro'
+import CopyButtonRefusal from '../CopyButton/CopyButtonRefusal.astro'
+import Field from '../Field/Field.astro'
+import Options from '../Options/Options.astro'
+import PlaygroundTitle from '../PlaygroundTitle/PlaygroundTitle.astro'
+import QueryLink from '../QueryLink/QueryLink.astro'
+import SectionHeader from '../SectionHeader/SectionHeader.astro'
+import Select from '../Select/Select.astro'
+import Textarea from '../Textarea/Textarea.astro'
+import styles from './Form.module.css'
+---
+
+<form data-id="form" class={styles.root}>
+  <div class={styles.config}>
+    <Textarea
+      id="form_config"
+      name="query"
+      cols={30}
+      rows={5}
+      class={styles.textarea}
+      data-id="form_textarea"
+      aria-label="Browserslist query"
+      placeholder="Write the Browserslist query here…"
+      spellcheck="false"
+      autocomplete="off"
+      autocapitalize="off"
+      value="defaults"
+    />
+    <label for="form_config" class={styles.placeholder} data-id="form_placeholder"
+      >Write the Browserslist query here…<br />
+      For example <QueryLink query="defaults" />, <QueryLink query="last 2 versions, not dead" />
+    </label>
+    <p class={styles.loader} data-id="form_loader">Loading…</p>
+  </div>
+
+  <div class={styles.messages} data-id="form_messages">
+    <noscript>
+      <Alert type="error">
+        The page needs JavaScript to compile queries. Turn it on, then reload the page.
+      </Alert>
+    </noscript>
+  </div>
+
+  <Options />
+
+  <SectionHeader data-id="form_coverage" hidden>
+    <PlaygroundTitle data-id="form_title">Regex</PlaygroundTitle>
+    <!-- A fragment takes the slot, as a component would pass it on to its element -->
+    <Fragment slot="actions">
+      <Field label="Format">
+        <Select name="format" data-id="form_format">
+          <option value="regexp">RegExp</option>
+          <option value="module">JS module</option>
+          <option value="cli">CLI command</option>
+          <option value="api">JS API call</option>
+        </Select>
+      </Field>
+      <CopyButton data-id="copy"><span data-id="copy_label">Copy regex</span></CopyButton>
+    </Fragment>
+    <Fragment slot="message">
+      <CopyButtonRefusal id="copy_refused" data-id="copy_refused" hidden>
+        Copying was blocked. The regex is selected, so you can copy it yourself.
+      </CopyButtonRefusal>
+    </Fragment>
+  </SectionHeader>
+
+  <!-- The messages Form.ts adds: an error, a warning, and the warning of a query only the CLI
+       runs, with a button that copies its command -->
+  <template data-id="form_error_template">
+    <Alert type="error" />
+  </template>
+  <template data-id="form_warning_template">
+    <Alert type="warning"><AlertDescription data-id="warning_words" /></Alert>
+  </template>
+  <template data-id="form_command_template">
+    <Alert type="warning">
+      <AlertDescription data-id="command_words">
+        <AlertCommand><code data-id="command_code"></code></AlertCommand>
+        <CopyButtonRefusal
+          variant="warning"
+          id="form_command_refused"
+          data-id="command_refused"
+          hidden
+        >
+          Copying was blocked. The command is selected, so you can copy it yourself.
+        </CopyButtonRefusal>
+      </AlertDescription>
+      <AlertAction>
+        <CopyButton variant="warning" data-id="command_copy">Copy command</CopyButton>
+      </AlertAction>
+    </Alert>
+  </template>
+</form>

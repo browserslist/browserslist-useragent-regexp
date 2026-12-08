@@ -1,0 +1,4 @@
+/* The site's foundations: the tokens, then the base styles. Each component imports its own
+   styles after its children's, so a part's rule outranks its child's at equal specificity */
+@import './tokens.css';
+@import './base.css';

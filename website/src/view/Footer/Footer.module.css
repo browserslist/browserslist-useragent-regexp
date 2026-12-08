@@ -1,0 +1,13 @@
+/* Footer: browsersl.ist's footer at the end of the left column, under the docs: one badge, the
+   link to the website's source. browsersl.ist's client/view/Footer/Footer.css on the system's
+   tokens: the gutter, with no room above, as the docs' own room ends them */
+.root {
+  box-sizing: border-box;
+  width: var(--block-width);
+  padding: var(--block-padding);
+  padding-top: 0;
+
+  :is(body[data-without-docs]) & {
+    display: none;
+  }
+}

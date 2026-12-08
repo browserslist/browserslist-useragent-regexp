@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Select.module.css'
+
+type Props = HTMLAttributes<'select'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<select class:list={[styles.root, className, 'TouchTarget']} {...attributes}><slot /></select>

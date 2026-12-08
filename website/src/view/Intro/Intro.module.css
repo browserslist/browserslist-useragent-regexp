@@ -1,0 +1,70 @@
+/* Intro: browsersl.ist's header, on the left above the docs: the logo and the library's name
+   (the page's h1), the badges, the lead and the notes under it. browsersl.ist's
+   client/view/Intro/Intro.css on the system's tokens, with the mockup's Changed: parts.
+   browsersl.ist's .Intro_martians and .Intro_cube are left out: no picture stands in the notes
+   (decisions F25) */
+.root {
+  /* One-offs: the logo's size, and the lead wider than breakpoint-sm */
+  --intro-size-logo: 32px;
+  --intro-font-size-lead: 25px;
+  --intro-line-height-lead: 32px;
+
+  box-sizing: border-box;
+  flex-grow: 1;
+  flex-basis: 0;
+  width: var(--block-width);
+  padding: var(--block-padding);
+
+  :is(body[data-without-docs]) & {
+    display: none;
+  }
+}
+
+.header {
+  display: flex;
+  /* Changed: the longer name wraps, and the badges drop to the next line */
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.logo {
+  /* Changed: keeps its size when the name breaks after a hyphen */
+  flex-shrink: 0;
+  width: var(--intro-size-logo);
+  height: var(--intro-size-logo);
+}
+
+/* The title style. Changed: its 26px lines, where browsersl.ist's take the font's own (decisions
+   F20) */
+.title {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  margin: 0 var(--space-8) 0 0;
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-26);
+}
+
+/* The lead: the body style, then larger wider than breakpoint-sm */
+.about {
+  margin: var(--space-16) 0;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-body);
+
+  @media (width > 460px) {
+    font-size: var(--intro-font-size-lead);
+    line-height: var(--intro-line-height-lead);
+  }
+}
+
+/* The caption style, in text-secondary. The top margin stays the browser's 1em of a p */
+.supported {
+  margin-bottom: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--text-secondary);
+  letter-spacing: var(--letter-spacing-small);
+}

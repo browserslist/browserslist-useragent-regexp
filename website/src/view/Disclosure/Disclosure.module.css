@@ -1,0 +1,49 @@
+/* Disclosure: a fold, the native details and summary, whose summary holds a heading in the
+   overline style. The docs fold what a reader can skip (“For Windows users”, “Regex info
+   object”, “Step by step”), and the options fold their descriptions. browsersl.ist's docs'
+   details and summary (client/view/Docs/Docs.css: details summary, summary h4) on the system's
+   tokens, with the mockup's summary h3 and Options_help, its Options_label, which the system
+   makes one component (decisions F27). The marker is the browser's. The consumer sets the room
+   above the summary, as the docs do */
+.summary {
+  width: fit-content;
+  /* Room for the focus ring, the hover's ground and the press around the title, pulled back so
+     the title stands on the text edge. Changed: 4px at the sides, where browsersl.ist's take 5px
+     (decisions F19) */
+  padding: 0 var(--space-4) var(--space-4);
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--radius-sm);
+
+  /* New: the badges' hover ground on the summary's room, where browsersl.ist's changes nothing
+     but the pointer; keyboard focus takes it too (decisions C-Disclosure-4, R-C-Disclosure-4) */
+  @media (hover) {
+    &:hover {
+      background-color: var(--bg-muted-hover);
+    }
+  }
+
+  &:focus-visible {
+    background-color: var(--bg-muted-hover);
+  }
+
+  &:active {
+    transform: scale(var(--scale-pressed));
+  }
+}
+
+.root[open] > .summary {
+  margin-bottom: var(--space-8);
+}
+
+/* The overline style, on the h3 or h4 inside the summary, so the headings stay in order */
+.title {
+  display: inline-block;
+  margin: 0;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-16);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-small);
+}

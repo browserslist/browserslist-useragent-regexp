@@ -1,0 +1,33 @@
+/* UserAgentCheck: “Test a user agent”, a sample or a pasted user agent and whether the regex
+   matches it. New, in browsersl.ist's language: a SectionHeader with the sample's Select, a
+   Textarea, and a Verdict, laid out as the regex's header and the query's field. The mockup's
+   view/Agent/Agent.css. It places itself nowhere: the playground's result puts it under the
+   visitor's verdict (Playground, decisions R-C-UserAgentCheck-1) */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* The field, on Textarea: three lines of a user agent at least, where the query's field takes
+   five, and as tall as the whole user agent */
+.textarea {
+  /* One-off: the rows it shows at least */
+  --user-agent-check-rows: 3;
+  /* The text's height, which the check's script measures where field-sizing is missing */
+  --user-agent-check-size-height: auto;
+
+  min-height: calc(var(--user-agent-check-rows) * var(--line-height-22) + 2 * var(--space-12));
+  overflow-wrap: anywhere;
+  field-sizing: content;
+
+  /* Firefox: no field-sizing, so the script sets the height from the text's */
+  @supports not (field-sizing: content) {
+    height: var(--user-agent-check-size-height);
+  }
+}
+
+/* Changed: the samples' names stand whole on Select, where browsersl.ist's regions fit in 200px */
+.sample {
+  max-width: none;
+}

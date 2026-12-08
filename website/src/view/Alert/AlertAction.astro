@@ -1,0 +1,17 @@
+---
+/**
+ * Alert's part: the control that fixes a warning, in its corner, such as a button that copies a
+ * command.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Alert.module.css'
+
+type Props = HTMLAttributes<'div'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<div class:list={[styles.action, className]} {...attributes}><slot /></div>

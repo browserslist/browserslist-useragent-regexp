@@ -1,0 +1,58 @@
+/* Badge: a link to one of the project's pages, a logo and a count or a name on the muted ground,
+   in the intro's Badges and alone in the footer. browsersl.ist's Badges_item on the system's
+   tokens. Under a finger it takes TouchTarget's 44px hit area from its markup (decisions F17) */
+
+/* The badge's line height stays the font's own, as browsersl.ist's. Changed: 4px before the logo,
+   where browsersl.ist's takes 6px (decisions F19) */
+.root {
+  display: inline-flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-4);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+  background-color: var(--bg-muted);
+  background-image: initial;
+  border-radius: var(--radius-sm);
+
+  /* Changed: one short secondary badge, which fits beside the two counts at every width. The
+     width is Badges' --badges-size-basis, the container the query reads */
+  &.secondary {
+    @container (width < 216px) {
+      display: none;
+    }
+  }
+
+  @media (hover) {
+    &:hover {
+      background-color: var(--bg-muted-hover);
+    }
+  }
+
+  /* New: keyboard focus takes the hover's ground, where browsersl.ist's keeps the rest's
+     (decisions R-DSL-4-docs) */
+  &:focus-visible {
+    background-color: var(--bg-muted-hover);
+  }
+}
+
+.logo {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* Changed: the GitHub mark, drawn in one dark ink (assets/Badges), turns light in the dark scheme.
+   browsersl.ist's rule for it, `.Badges.is-github .Badges_item_logo`, never matches, as is-github
+   stands on the badge (decisions H47). A forced scheme picks it first; with none forced, the
+   system's scheme does, as the select's arrow */
+:root[data-theme='dark'] .root.github .logo {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .root.github .logo {
+    filter: invert(1);
+  }
+}

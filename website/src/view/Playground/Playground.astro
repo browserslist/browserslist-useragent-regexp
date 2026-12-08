@@ -1,0 +1,25 @@
+---
+import Form from '../Form/Form.astro'
+import Hedgehog from '../Hedgehog/Hedgehog.astro'
+import PlaygroundTitle from '../PlaygroundTitle/PlaygroundTitle.astro'
+import Regex from '../Regex/Regex.astro'
+import UserAgentCheck from '../UserAgentCheck/UserAgentCheck.astro'
+import Verdict from '../Verdict/Verdict.astro'
+import Versions from '../Versions/Versions.astro'
+import styles from './Playground.module.css'
+---
+
+<main class={styles.root} data-id="interactive" data-starting>
+  <!-- The page's name while the intro is hidden, without the docs -->
+  <h1 class:list={['VisuallyHidden', styles.name]}>browserslist-useragent-regexp</h1>
+  <PlaygroundTitle>Compile a regex</PlaygroundTitle>
+  <Form />
+  <Hedgehog />
+  <div class={styles.result} data-id="browsers" hidden>
+    <Regex />
+    <Verdict class={styles.visitorVerdict} data-id="verdict_visitor" />
+    <UserAgentCheck class={styles.userAgentCheck} />
+    <Versions />
+  </div>
+  <p class="VisuallyHidden" role="status" data-id="status"></p>
+</main>

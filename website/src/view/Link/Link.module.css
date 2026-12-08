@@ -1,0 +1,43 @@
+/* Link: browsersl.ist's text link, in the text color with a soft underline that darkens under
+   the pointer or with keyboard focus. In the intro's notes and in the docs. browsersl.ist's
+   client/view/Link/Link.css on the system's tokens. Its .is-image variant, for a link whose logo
+   takes no underline, is left out: no link on any screen holds a picture (decisions C-Link-2).
+   So is Link_text, the words inside such a link, which drew a second underline over the link's
+   own (decisions C-Link-3) */
+.root {
+  /* browsersl.ist's switch between the underline's two tokens */
+  --link-underline: var(--text-underline);
+  /* One-offs: the room under the words that the underline takes, pulled back so the line keeps
+     its height, and how far under the baseline the underline stands */
+  --link-space-underline: 0.2em;
+  --link-size-underline-offset: 2px;
+
+  display: inline-block;
+  padding-bottom: var(--link-space-underline);
+  margin-bottom: calc(-1 * var(--link-space-underline));
+  line-height: var(--line-height-none);
+  color: var(--text-primary);
+
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-size-underline-offset);
+
+  @media (hover) {
+    &:hover {
+      --link-underline: var(--text-underline-hover);
+    }
+  }
+
+  /* New: keyboard focus takes the hover's underline, where browsersl.ist's keeps the rest's
+     (decisions R-DSL-4-docs) */
+  &:focus-visible {
+    --link-underline: var(--text-underline-hover);
+  }
+
+  /* The browser's ring, 1px off the link, with small corners */
+  &:focus {
+    outline-offset: var(--size-focus-offset);
+    border-radius: var(--radius-sm);
+  }
+}

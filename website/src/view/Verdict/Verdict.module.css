@@ -1,0 +1,20 @@
+/* Verdict: whether a user agent matches the regex, in words, after the browser's logo from
+   browsersl.ist's set. New, in browsersl.ist's language: a paragraph in the body style with a
+   20px logo, as its badges hold theirs. The mockup's view/Verdict/Verdict.css. It places itself
+   nowhere: is-visitor marks the visitor's own verdict, which the playground's result places
+   under the regex (Playground, decisions R-C-Verdict-1) */
+.root {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  /* One line of body text, so the line keeps its room before its words come */
+  min-height: var(--line-height-22);
+  margin: 0;
+}
+
+/* The browser's logo, which Verdict.ts puts before the words */
+.root > img {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}

@@ -1,0 +1,16 @@
+---
+/**
+ * Alert's part: a warning's command line, the code under its words.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Alert.module.css'
+
+type Props = HTMLAttributes<'div'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<div class:list={[styles.command, className]} {...attributes}><slot /></div>

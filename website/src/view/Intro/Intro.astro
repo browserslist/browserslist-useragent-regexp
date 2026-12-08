@@ -1,0 +1,32 @@
+---
+import Badges from '../Badges/Badges.astro'
+import Link from '../Link/Link.astro'
+import Skip from '../Skip/Skip.astro'
+import logo from '../../assets/Logo/browserlist.svg?url'
+import styles from './Intro.module.css'
+---
+
+<header class={styles.root}>
+  <Skip />
+  <div class={styles.header}>
+    <h1 class={styles.title}>
+      <img class={styles.logo} src={logo} alt="" />
+      browserslist-useragent-regexp
+    </h1>
+    <Badges />
+  </div>
+  <p class={styles.about}>
+    User agent regex compiled from a Browserslist query, to detect supported browsers on the client
+    side
+  </p>
+  <p class={styles.supported}>
+    Made by
+    <Link href="https://github.com/dangreen">dangreen</Link>.
+    <Link href="https://ko-fi.com/dangreen">Support the project</Link>
+    on Ko-&#8288;fi.
+  </p>
+  <p class={styles.supported}>
+    Learn the query syntax and check a query’s audience on
+    <Link href="https://browsersl.ist">browsersl.ist</Link>.
+  </p>
+</header>

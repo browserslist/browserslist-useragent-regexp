@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Textarea.module.css'
+
+interface Props extends Omit<HTMLAttributes<'textarea'>, 'value'> {
+  /** The text the field starts with. */
+  value?: string
+}
+
+const {
+  class: className,
+  value,
+  ...attributes
+} = Astro.props
+---
+
+<textarea class:list={[styles.root, className]} {...attributes}>{value}</textarea>

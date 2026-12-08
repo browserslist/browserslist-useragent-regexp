@@ -1,0 +1,21 @@
+---
+/**
+ * A fold: the native details and summary, whose summary holds a heading.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Disclosure.module.css'
+
+interface Props extends HTMLAttributes<'details'> {
+  title: string
+  /** The heading's level in the document's outline. */
+  level: 3 | 4
+}
+
+const { title, level, class: className, ...attributes } = Astro.props
+const Heading = `h${level}` as const
+---
+
+<details class:list={[styles.root, className]} {...attributes}>
+  <summary class:list={[styles.summary, 'TouchTarget']}><Heading class={styles.title}>{title}</Heading></summary>
+  <slot />
+</details>

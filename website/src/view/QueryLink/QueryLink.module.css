@@ -1,0 +1,104 @@
+/* QueryLink: a link that loads a Browserslist query, and the options it turns on, into the
+   playground: accent code on the code tint. A chip in running text, or a full-width block for
+   a multi-line query. browsersl.ist's ConfigLink (client/view/ConfigLink/ConfigLink.css),
+   renamed (decisions F22), on the system's tokens, with the mockup's Changed: parts. Left out:
+   .ConfigLink.is-fix and its hover, as the warning's action is the copy button now, and
+   `.ConfigLink > pre { line-height: 20px }`, which its code's 22px overrides (decisions F25).
+   Under a finger a chip takes TouchTarget's 44px hit area from its markup (decisions F17) */
+.root {
+  display: inline-block;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+
+  &.pre {
+    /* Changed: full width, where browsersl.ist's blocks shrink to their text; the user's call
+       on 2026-12-05 */
+    display: block;
+    border-radius: var(--radius-md);
+
+    /* Changed: a press shrinks the block's ground, and the link's box stays still. Base's press
+       scale would pull a full-width link's ends away from the pointer, so a click near them
+       would miss it */
+    &:active {
+      transform: none;
+    }
+
+    &:active > pre {
+      transform: scale(var(--scale-pressed));
+    }
+  }
+}
+
+/* The snippet style, in the accent */
+.root code {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-light);
+  color: var(--accent);
+}
+
+.root > code,
+.root > pre {
+  background-color: var(--bg-code);
+}
+
+/* The chip */
+.root > code {
+  display: inline-block;
+  padding: 0 var(--space-4);
+  color: var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+/* New: under a finger a chip's look takes its own presses, over a neighbour's hit area. Two chips
+   on adjacent lines, as the placeholder's on a phone, stand 22px apart, so the later one's 44px
+   hit area would reach over the earlier one's words. The press shrinks the look, not the link:
+   a transform on the link would make it a layer of its own, which the neighbour's hit area
+   covers whole while the finger is down (decisions R-F17-docs) */
+@media (pointer: coarse) {
+  .root:not(.pre) {
+    &:active {
+      transform: none;
+    }
+
+    &:active > code {
+      transform: scale(var(--scale-pressed));
+    }
+  }
+
+  .root:not(.pre) > code {
+    /* One-off: the look's layer over the hit areas, which no scale owns */
+    --query-link-z-index-look: 1;
+
+    position: relative;
+    z-index: var(--query-link-z-index-look);
+  }
+}
+
+/* The block: a line of code per row of the query */
+.root > pre {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-12);
+  margin: 0;
+  border-radius: var(--radius-md);
+}
+
+.root > pre > code {
+  overflow: hidden;
+  white-space: pre-wrap;
+  background-color: initial;
+}
+
+@media (hover) {
+  .root:hover > code,
+  .root:hover > pre {
+    background-color: var(--bg-code-hover);
+  }
+}
+
+/* New: keyboard focus takes the hover's ground, where browsersl.ist's keeps the rest's (decisions
+   R-DSL-4-docs) */
+.root:focus-visible > code,
+.root:focus-visible > pre {
+  background-color: var(--bg-code-hover);
+}

@@ -1,0 +1,10 @@
+---
+import Content from '../../docs.mdx'
+// A link in the docs' Markdown renders as a Link
+import Link from '../Link/Link.astro'
+import styles from './Docs.module.css'
+---
+
+<section class={styles.root} aria-label="Docs">
+  <Content components={{ a: Link }} />
+</section>

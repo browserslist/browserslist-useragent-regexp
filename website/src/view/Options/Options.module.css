@@ -1,0 +1,108 @@
+/* New: Options, the library's six options. A fieldset of native checkboxes tinted by the body's
+   accent-color, their names in browsersl.ist's plain code type, the reason a checkbox is disabled
+   under the grid, and the descriptions in a Disclosure above it */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  container-type: inline-size;
+}
+
+/* Three per row, two under 620px of room, one under 410px */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-16);
+
+  @container (width < 620px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (width < 410px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* New: under a finger the rows stand a target apart, the target less a row's line, so each
+     option's 44px hit area (TouchTarget) is its own. The grid stands half a target under the
+     help's summary, less the 4px its padding reaches out of the help, so the summary's hit area
+     is its own too (decisions A5, C-Options-1) */
+  @media (pointer: coarse) {
+    row-gap: calc(var(--size-target) - var(--line-height-22));
+    margin-top: calc(var(--size-target) / 2 - var(--space-4));
+  }
+}
+
+/* An option: its checkbox and its name, one label */
+.item {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    color: var(--text-secondary);
+    cursor: default;
+
+    @media (forced-colors: active) {
+      color: GrayText;
+    }
+  }
+
+  & code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* New: a 1px halo in the control's white ground round the box, so the box's edge stands between
+   two grounds of a control: Firefox's grey edge measures 2.93:1 on the column in light, 3.19:1
+   on white (decisions R-AX-2). Chrome ignores a radius on its own box, so there the halo's
+   corners stay square */
+.checkbox {
+  flex-shrink: 0;
+  margin: 0;
+  cursor: inherit;
+  box-shadow: 0 0 0 var(--size-border) var(--main-bg);
+}
+
+/* Why an option is disabled, in the caption style */
+.reason {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-20);
+  color: var(--text-secondary);
+  letter-spacing: var(--letter-spacing-small);
+
+  & code {
+    line-height: inherit;
+  }
+}
+
+/* What each option does, the README's words, inside the Disclosure, in the caption style. They
+   stand 4px apart (decisions R-F19-Options, R-F20-Options) */
+.descriptions {
+  padding: 0;
+  margin: 0 0 var(--space-8);
+
+  & li {
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-small);
+    list-style: none;
+  }
+
+  & li + li {
+    margin-top: var(--space-4);
+  }
+
+  & code {
+    line-height: inherit;
+  }
+}

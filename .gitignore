@@ -24,6 +24,9 @@ dist
 package
 build
 
+# Astro's generated types
+.astro
+
 # Env files
 .env
 

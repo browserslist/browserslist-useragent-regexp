@@ -1,0 +1,141 @@
+/* Form: browsersl.ist's query form, which compiles in the browser with the library. Top to bottom:
+   the query (Form_config: the field, its placeholder and the loader), the messages, the Options and
+   the regex's heading row (SectionHeader), 24px apart */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+/* The query field, with the placeholder and the loader laid over it */
+.config {
+  position: relative;
+}
+
+/* The query field, a Textarea with the form's part class (C-Form-2). Its own placeholder only
+   makes :placeholder-shown match and names the field to assistive technology: Form_placeholder
+   draws it, with links */
+.textarea::placeholder {
+  opacity: 0%;
+}
+
+.loader {
+  /* One-offs: the loader's weight and fade, and its spinner, a ring drawn in CSS */
+  --form-font-weight-loader: 500;
+  --form-duration-loader: 0.2s;
+  --form-size-spinner: 1em;
+  --form-space-spinner: 1ch;
+  --form-size-spinner-hole: 60%;
+  --form-duration-spinner: 1s;
+  --form-easing-spinner: cubic-bezier(0.5, 0.2, 0.5, 0.8);
+
+  position: absolute;
+  bottom: var(--space-16);
+  left: var(--space-16);
+  /* The field's width less its inset on both sides */
+  max-width: calc(100% - var(--space-12) * 2);
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--form-font-weight-loader);
+  line-height: var(--line-height-none);
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  pointer-events: none;
+  background-color: var(--main-bg);
+  /* Changed: hidden too, so a screen reader doesn't read “Loading…” at rest */
+  visibility: hidden;
+  opacity: 0%;
+  transition:
+    opacity var(--form-duration-loader) linear,
+    visibility var(--form-duration-loader) linear;
+}
+
+/* The messages stand 8px under the field: the form's 24px gap, pulled back by 16px */
+.messages {
+  margin-top: calc(-1 * var(--space-16));
+
+  /* Changed: hidden while it holds no alert, where browsersl.ist's is hidden while empty: it
+     holds the alert a page without JavaScript shows, which is no element while scripts run. An
+     alert is the only div it ever holds */
+  &:not(:has(div)) {
+    display: none;
+  }
+}
+
+/* The empty field's placeholder, with two queries to try as links (QueryLink). It takes the field
+   style's family, size and line, at the page's regular weight, which browsersl.ist's inherits:
+   set here with the size and the line (C-Form-1) */
+.placeholder {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-12);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-22);
+  color: var(--text-secondary);
+  pointer-events: none;
+  /* Changed: hidden, so its links leave the Tab order while the field has a query */
+  visibility: hidden;
+  opacity: 0%;
+}
+
+/* It shows while the field is empty. New: and while it holds only spaces or line breaks, a query
+   the page reads as empty, which the field's own placeholder doesn't show for (Form.ts sets
+   data-blank; decisions R-R-9) */
+.textarea:placeholder-shown ~ .placeholder,
+.config[data-blank] .placeholder {
+  pointer-events: none;
+  visibility: visible;
+  opacity: 100%;
+}
+
+.textarea:placeholder-shown ~ .placeholder a,
+.config[data-blank] .placeholder a {
+  pointer-events: initial;
+}
+
+/* While the library loads and while a compile waits (Form.ts sets data-loading) */
+.root[data-loading] .loader {
+  visibility: visible;
+  opacity: 100%;
+}
+
+.loader::after {
+  display: inline-block;
+  width: var(--form-size-spinner);
+  height: var(--form-size-spinner);
+  margin-left: var(--form-space-spinner);
+  content: '';
+  background-image:
+    radial-gradient(
+      var(--main-bg) var(--form-size-spinner-hole),
+      transparent var(--form-size-spinner-hole)
+    ),
+    conic-gradient(transparent, currentcolor);
+  /* A circle */
+  border-radius: 50%;
+  animation-name: --form-loader;
+  animation-duration: var(--form-duration-spinner);
+  animation-timing-function: var(--form-easing-spinner);
+  animation-iteration-count: infinite;
+}
+
+/* New: with reduced motion the spinner stands still; its words, “Loading…” or “Compiling…”, say
+   the wait */
+@media (prefers-reduced-motion: reduce) {
+  .loader::after {
+    animation: none;
+  }
+}
+
+@keyframes --form-loader {
+  0% {
+    transform: rotate(0);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
