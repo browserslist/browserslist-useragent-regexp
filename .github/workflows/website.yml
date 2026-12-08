@@ -34,15 +34,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install
       - name: Build website
-        run: |
-          pnpm build
-          pnpm build:demo
+        run: pnpm docs:build
+        env:
+          # The badges' counts come from the GitHub API, whose limit for the runner's address is low
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: './docs'
+          path: './website/dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
