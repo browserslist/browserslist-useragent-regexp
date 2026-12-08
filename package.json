@@ -5,6 +5,7 @@
   "description": "A utility to compile browserslist query to a RegExp to test browser useragent.",
   "author": "dangreen",
   "license": "MIT",
+  "homepage": "https://browserslist-useragent-regexp.js.org",
   "funding": [
     "https://ko-fi.com/dangreen"
   ],

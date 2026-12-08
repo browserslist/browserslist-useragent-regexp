@@ -27,6 +27,8 @@
 
 A utility to compile [browserslist query](https://github.com/browserslist/browserslist#queries) to a regex to test browser useragent. Simplest example: you can detect supported browsers on client-side.
 
+_Read the docs and compile a regex in the browser at [browserslist-useragent-regexp.js.org](https://browserslist-useragent-regexp.js.org)_
+
 1) Create `.browserslistrc` config, for example like this:
 
 ```
