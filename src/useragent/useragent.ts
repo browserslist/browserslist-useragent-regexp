@@ -9,19 +9,10 @@ import {
   compareSemvers
 } from '../semver/index.js'
 import type { BrowserRegex } from './types.js'
-import { findMatchedVersions } from './utils.js'
-
-/**
- * Get the version from which higher versions of a browser match.
- * @param requestVersions - Requested versions of the browser, sorted.
- * @param options - Semver compare options.
- * @returns The lowest requested version, or the newest one with `allowVersionsGap`.
- */
-function getOpenVersion(requestVersions: Semver[], options: SemverCompareOptions) {
-  return options.allowVersionsGap
-    ? requestVersions[requestVersions.length - 1]
-    : requestVersions[0]
-}
+import {
+  findMatchedVersions,
+  getOpenVersion
+} from './utils.js'
 
 /**
  * Get useragent regexes for given browsers.
