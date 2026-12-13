@@ -33,6 +33,10 @@ function show() {
     delete regex.dataset.shown
   }
 
+  // Safari on iOS repaints the highlights only when a style of the code itself changes, not when
+  // theirs alone do. The code has no line of its own, so this color draws nothing
+  code.style.textDecorationColor = shown ? `var(--browser-${shown})` : ''
+
   for (const button of buttons) {
     button.toggleAttribute('data-dimmed', shown !== null && button.dataset.group !== shown)
     button.setAttribute('aria-pressed', String(button.dataset.group === pinned))
