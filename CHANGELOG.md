@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.1](https://github.com/browserslist/browserslist-useragent-regexp/compare/v5.0.0...v5.0.1) (2026-12-13)
+
+### Performance Improvements
+
+* drop regexes which another browser's regex covers ([#1666](https://github.com/browserslist/browserslist-useragent-regexp/issues/1666)) ([e4f8ea8](https://github.com/browserslist/browserslist-useragent-regexp/commit/e4f8ea8e1483050b7443afa5df3cef8a1ad8229a))
+
 ## [5.0.0](https://github.com/browserslist/browserslist-useragent-regexp/compare/v4.1.4...v5.0.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
