@@ -269,14 +269,13 @@ export function applyVersionsToRegexes(
     compareOptions,
     ...other
   }) => {
+    const versionsOptions = {
+      ...options,
+      ...compareOptions
+    }
     let regexAst = parseRegex(sourceRegex)
 
     if (!version) {
-      const versionsOptions = {
-        ...options,
-        ...compareOptions
-      }
-
       regexAst = applyVersionsToRegex(
         regexAst,
         versionsToRanges(matchedVersions, versionsOptions),
@@ -292,6 +291,7 @@ export function applyVersionsToRegexes(
       version,
       maxVersion,
       matchedVersions,
+      compareOptions: versionsOptions,
       ...other
     }
   })

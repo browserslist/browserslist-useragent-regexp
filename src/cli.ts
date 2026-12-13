@@ -37,12 +37,12 @@ const {
 } = readOptions(
   option(alias('help', 'h'), Boolean),
   option(alias('verbose', 'v'), Boolean),
-  option('unsupported', Boolean),
   option('ignorePatch', Boolean),
   option('ignoreMinor', Boolean),
   option('allowHigherVersions', Boolean),
   option('allowVersionsGap', Boolean),
-  option('allowZeroSubversions', Boolean)
+  option('allowZeroSubversions', Boolean),
+  option('unsupported', Boolean)
 )
 
 if (help) {
@@ -64,14 +64,6 @@ if (help) {
 
   optionsTable.cell('Option', '--verbose, -v')
   optionsTable.cell('Description', 'Print additional info about regexes.')
-  optionsTable.newRow()
-
-  optionsTable.cell('Option', '--unsupported')
-  optionsTable.cell(
-    'Description',
-    'Match the browsers the browserslist query talks about, in the versions it doesn\'t select.'
-  )
-  optionsTable.cell('Default', 'false')
   optionsTable.newRow()
 
   optionsTable.cell('Option', '--ignorePatch')
@@ -104,6 +96,14 @@ if (help) {
 
   optionsTable.cell('Option', '--allowZeroSubversions')
   optionsTable.cell('Description', 'Ignore match of patch or patch and minor, if they are 0.')
+  optionsTable.cell('Default', 'false')
+  optionsTable.newRow()
+
+  optionsTable.cell('Option', '--unsupported')
+  optionsTable.cell(
+    'Description',
+    'Match the browsers the browserslist query talks about, in the versions it doesn\'t select.'
+  )
   optionsTable.cell('Default', 'false')
   optionsTable.newRow()
 

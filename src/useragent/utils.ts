@@ -34,3 +34,15 @@ export function findMatchedVersions(
 
   return bases.filter(comparator)
 }
+
+/**
+ * Get the version from which higher versions of a browser match.
+ * @param requestVersions - Requested versions of the browser, sorted.
+ * @param options - Semver compare options.
+ * @returns The lowest requested version, or the newest one with `allowVersionsGap`.
+ */
+export function getOpenVersion(requestVersions: Semver[], options: SemverCompareOptions) {
+  return options.allowVersionsGap
+    ? requestVersions[requestVersions.length - 1]
+    : requestVersions[0]
+}

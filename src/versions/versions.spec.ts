@@ -249,14 +249,13 @@ describe('Versions', () => {
       ]
 
       it('should return versioned RegExp objects with info', () => {
+        const compareOptions = {
+          allowZeroSubversions: true,
+          allowHigherVersions: true
+        }
+
         expect(
-          applyVersionsToRegexes(
-            regexes,
-            {
-              allowZeroSubversions: true,
-              allowHigherVersions: true
-            }
-          ).map(({ regexAst, ...regex }) => ({
+          applyVersionsToRegexes(regexes, compareOptions).map(({ regexAst, ...regex }) => ({
             ...regex,
             regex: toRegex(regexAst)
           }))
@@ -264,17 +263,20 @@ describe('Versions', () => {
           {
             ...regexes[0],
             sourceRegex: regexes[0].regex,
-            regex: /Chrome (6[4-9]|[7-9]\d|\d{3,}) (\d+) (\d+)/
+            regex: /Chrome (6[4-9]|[7-9]\d|\d{3,}) (\d+) (\d+)/,
+            compareOptions
           },
           {
             ...regexes[1],
             sourceRegex: regexes[1].regex,
-            regex: /FF/
+            regex: /FF/,
+            compareOptions
           },
           {
             ...regexes[2],
             sourceRegex: regexes[2].regex,
-            regex: /lol serious?/
+            regex: /lol serious?/,
+            compareOptions
           }
         ])
       })

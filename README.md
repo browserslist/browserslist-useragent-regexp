@@ -39,7 +39,7 @@ not dead
 ```json
 {
   "scripts": {
-    "supportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --allowHigherVersions);\" > supportedBrowsers.js"
+    "supported-browsers": "echo \"export default $(browserslist-useragent-regexp --allowHigherVersions);\" > supported-browsers.js"
   }
 }
 ```
@@ -50,7 +50,7 @@ not dead
 ```json
 {
   "scripts": {
-    "supportedBrowsers": "(echo export default && browserslist-useragent-regexp --allowHigherVersions) > supportedBrowsers.js"
+    "supported-browsers": "(echo export default && browserslist-useragent-regexp --allowHigherVersions) > supported-browsers.js"
   }
 }
 ```
@@ -60,23 +60,23 @@ not dead
 3) Run this script, to compile regex:
 
 ```bash
-pnpm supportedBrowsers
+pnpm supported-browsers
 # or
-npm run supportedBrowsers
+npm run supported-browsers
 # or
-yarn supportedBrowsers
+yarn supported-browsers
 ```
 
-`supportedBrowsers.js`:
+`supported-browsers.js`:
 
 ```js
-export default /Edge?\/(10[5-9]|1[1-9]\d|[2-9]\d\d|\d{4,})(\.\d+|)(\.\d+|)|Firefox\/(10[4-9]|1[1-9]\d|[2-9]\d\d|\d{4,})\.\d+(\.\d+|)|Chrom(ium|e)\/(10[5-9]|1[1-9]\d|[2-9]\d\d|\d{4,})\.\d+(\.\d+|)|Maci.* Version\/(15\.([6-9]|\d{2,})|(1[6-9]|[2-9]\d|\d{3,})\.\d+)([,.]\d+|)( Mobile\/\w+|) Safari\/|Chrome.+OPR\/(9\d|\d{3,})\.\d+\.\d+|(CPU[ +]OS|iPhone[ +]OS|CPU[ +]iPhone|CPU IPhone OS|CPU iPad OS)[ +]+(15[._]([6-9]|\d{2,})|(1[6-9]|[2-9]\d|\d{3,})[._]\d+)([._]\d+|)|Opera Mini|Android:?[ /\-](10[6-9]|1[1-9]\d|[2-9]\d{2}|\d{4,})(\.\d+|)(\.\d+|)|Mobile Safari.+OPR\/(6[4-9]|[7-9]\d|\d{3,})\.\d+\.\d+|Android.+Firefox\/(10[5-9]|1[1-9]\d|[2-9]\d\d|\d{4,})\.\d+(\.\d+|)|Android.+Chrom(ium|e)\/(10[6-9]|1[1-9]\d|[2-9]\d\d|\d{4,})\.\d+(\.\d+|)|Android.+(UC? ?Browser|UCWEB|U3)[ /]?(13\.([4-9]|\d{2,})|(1[4-9]|[2-9]\d|\d{3,})\.\d+)\.\d+|SamsungBrowser\/(1[7-9]|[2-9]\d|\d{3,})\.\d+|Android.+MQQBrowser\/(13(\.([1-9]|\d{2,})|)|(1[4-9]|[2-9]\d|\d{3,})(\.\d+|))(\.\d+|)|K[Aa][Ii]OS\/(2\.([5-9]|\d{2,})|([3-9]|\d{2,})\.\d+)(\.\d+|)/;
+export default /(Edge?\/(15[6-9]|(1[6-9]|[2-9]\d)\d|\d{4,})|Firefox\/((1[6-9]|[2-9]\d)\d|\d{4,})|Chrom((ium|e)\/(15[7-9]|(1[6-9]|[2-9]\d)\d|\d{4,})|e.{1,300}OPR\/(139|(1[4-9]|[2-9]\d)\d|\d{4,})\.\d+)|Mobile Safari.{1,300}OPR\/([89]\d|\d{3,})\.\d+|SamsungBrowser\/([3-9]\d|\d{3,}))\.\d|(Maci|X11).{1,300} Version\/(27\.([1-9]|\d{2,})|(2[89]|[3-9]\d|\d{3,})\.\d+)([,.]\d+|)( \(\w+\)|)( Mobile\/\w+|) Safari\/|(CPU([ +](OS|iPhone)| (IPhone|iPad) OS)|iPhone[ +]OS)[ +]+(27[._]([1-9]|\d{2})|(2[89]|[3-9]\d|\d{3,})[._]\d)|Opera Mini|Android(:?[ /-](15[89]|(1[6-9]|[2-9]\d)\d|\d{4})|.{1,300}(U(C? ?Browser|CWEB|3)[ /]?(15\.([5-9]|\d{2,})|(1[6-9]|[2-9]\d|\d{3,})\.\d+)\.\d|MQQBrowser\/(14\.(9|\d{2})|1[5-9]|[2-9]\d|\d{3})))|K[Aa][Ii]OS\/(2\.([5-9]|\d{2})|([3-9]|\d{2,})\.\d)/;
 ```
 
 4) Import regex from created file:
 
 ```js
-import supportedBrowsers from './supportedBrowsers.js';
+import supportedBrowsers from './supported-browsers.js';
 
 if (supportedBrowsers.test(navigator.userAgent)) {
   alert('Your browser is supported.');
@@ -120,12 +120,12 @@ pnpm bluare [query] [...options]
 | query | Manually provide a browserslist query. Specifying this overrides the browserslist configuration specified in your project. | |
 | &#x2011;&#x2011;help, -h | Print this message. | |
 | &#x2011;&#x2011;verbose, -v | Print additional info about regexes. | |
-| &#x2011;&#x2011;unsupported | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). | `false` |
 | &#x2011;&#x2011;ignorePatch | Ignore differences in patch browser numbers. | `true` |
 | &#x2011;&#x2011;ignoreMinor | Ignore differences in minor browser versions. | `false` |
 | &#x2011;&#x2011;allowHigherVersions | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. | `false` |
 | &#x2011;&#x2011;allowVersionsGap | With `--allowHigherVersions`, match higher versions only above the newest requested one, so versions between the requested ones don't match. | `false` |
 | &#x2011;&#x2011;allowZeroSubversions | Ignore match of patch or patch and minor, if they are 0. | `false` |
+| &#x2011;&#x2011;unsupported | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). | `false` |
 
 ## JS API
 
@@ -179,12 +179,12 @@ Returns an array of [regex info objects](#regex-info-object).
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | browsers | `string \| string[]` | — | Manually provide a browserslist query (or an array of queries). Specifying this overrides the browserslist configuration specified in your project. |
-| unsupported | `boolean` | `false` | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). |
 | ignorePatch | `boolean` | `true` | Ignore differences in patch browser numbers. |
 | ignoreMinor | `boolean` | `false` | Ignore differences in minor browser versions. |
 | allowHigherVersions | `boolean` | `false` | For all the browsers in the browserslist query, return a match if the useragent version is equal to or higher than the one specified in browserslist. |
 | allowVersionsGap | `boolean` | `false` | With `allowHigherVersions`, match higher versions only above the newest requested one, so versions between the requested ones don't match. |
 | allowZeroSubversions | `boolean` | `false` | Ignore match of patch or patch and minor, if they are 0. |
+| unsupported | `boolean` | `false` | Match the browsers the browserslist query talks about, in the versions it doesn't select. See [Unsupported browsers](#unsupported-browsers). |
 
 Any of the [`browserslist` API options](https://github.com/browserslist/browserslist#js-api) may also be provided, for example `path` or `env`.
 
@@ -246,13 +246,13 @@ With the `unsupported` option, or `--unsupported` in the CLI, the regex matches 
 ```json
 {
   "scripts": {
-    "unsupportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --unsupported);\" > unsupportedBrowsers.js"
+    "unsupported-browsers": "echo \"export default $(browserslist-useragent-regexp --unsupported);\" > unsupported-browsers.js"
   }
 }
 ```
 
 ```js
-import unsupportedBrowsers from './unsupportedBrowsers.js'
+import unsupportedBrowsers from './unsupported-browsers.js'
 
 if (unsupportedBrowsers.test(navigator.userAgent)) {
   location.href = '/old-browser.html'
@@ -267,7 +267,7 @@ The regex detects browsers, not bots. Crawlers with a current Chrome in the user
 
 ```js
 import { isbot } from 'isbot'
-import supportedBrowsers from './supportedBrowsers.js'
+import supportedBrowsers from './supported-browsers.js'
 
 if (!isbot(navigator.userAgent) && !supportedBrowsers.test(navigator.userAgent)) {
   location.href = '/old-browser.html'
