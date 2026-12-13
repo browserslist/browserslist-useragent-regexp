@@ -26,6 +26,7 @@ import {
 import {
   announce,
   endStart,
+  openAtInteractive,
   toggleHedgehog,
   toggleResult
 } from '../Playground/Playground.ts'
@@ -583,6 +584,11 @@ const initial = getUrlParams()
 
 if (initial !== null) {
   setFormValues(initial)
+
+  // An empty hash is the rest state, which opens at the page's top
+  if (location.hash) {
+    openAtInteractive()
+  }
 }
 
 // The form's script has loaded and run; the fallback in Form.astro checks this mark

@@ -51,7 +51,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-query]')
     scrollToInteractive()
 
     // A press with no pointer on a docs link that the scroll moved away from, as where the
-    // playground stands above the docs, sends focus to the query field, now in view, so the next
+    // playground stands under the docs, sends focus to the query field, now in view, so the next
     // Tab reaches the result. A pointer's or a finger's press leaves focus where it was
     if (!inPlaceholder && !pointer && link.getBoundingClientRect().top !== top) {
       focusForm({

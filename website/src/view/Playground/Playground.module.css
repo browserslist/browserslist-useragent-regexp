@@ -2,7 +2,7 @@
  * Playground: browsersl.ist's Interactive, the tool's column (F21). It holds the title, the Form,
  * the Hedgehog of an empty query, the result area and the one live status. Wider than
  * breakpoint-md it stands fixed on the right half, as tall as the window, and scrolls on its own;
- * narrower, it stacks under the intro. Like browsersl.ist's other columns (Intro, Docs, Footer),
+ * narrower, it stacks under the docs. Like browsersl.ist's other columns (Intro, Docs, Footer),
  * it places itself on the page: the page has no layout block of its own
  */
 .root {
@@ -49,8 +49,8 @@
 }
 
 /**
- * New: stacked under the intro, the playground keeps a screen's room until its first result, so
- * the docs below don't stand in view and then jump down when the library arrives
+ * New: stacked under the docs, the playground keeps a screen's room until its first result, so a
+ * link to it brings its top to the window's top before the library arrives
  */
 .root[data-starting] {
   @media (width <= 740px) {

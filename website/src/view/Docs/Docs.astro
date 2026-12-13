@@ -12,6 +12,8 @@ const headings = getHeadings().filter(({ depth, slug }) => depth === 2 && slug !
 <section class={styles.root} aria-label="Docs">
   <nav class={styles.contents} aria-label="Contents">
     <ul>
+      {/* The playground stands beside the docs, or, on a narrow screen, under them */}
+      <li class={styles.playground}><Link class="TouchTarget" href="#playground">Compile a regex</Link></li>
       {headings.map(({ slug, text }) => (
         <li><Link class="TouchTarget" href={`#${slug}`}>{text}</Link></li>
       ))}

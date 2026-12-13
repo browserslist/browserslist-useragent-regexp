@@ -16,10 +16,7 @@
   flex-basis: 0;
   width: var(--block-width);
   padding: var(--block-padding);
-
-  @media (width > 740px) {
-    padding-top: 0;
-  }
+  padding-top: 0;
 
   :is(body[data-without-docs]) & {
     display: none;
@@ -136,6 +133,13 @@
   /* Under a finger the rows stand a target apart, so each link's 44px hit area is its own */
   @media (pointer: coarse) {
     row-gap: calc(var(--size-target) - var(--line-height-20));
+  }
+}
+
+/* The playground's link, only where the playground stacks under the docs (Playground) */
+.playground {
+  @media (width > 740px) {
+    display: none;
   }
 }
 

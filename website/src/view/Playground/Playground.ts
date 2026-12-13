@@ -1,7 +1,4 @@
-import {
-  find,
-  safeDecode
-} from '../../lib/utils.ts'
+import { find } from '../../lib/utils.ts'
 
 const container = find('[data-id=interactive]')
 // The playground's one live status
@@ -54,11 +51,12 @@ export function toggleHedgehog(isShown: boolean) {
   hedgehog.hidden = !isShown
 }
 
-// Whether the reader has scrolled or pressed anything since the page opened
-let moved = false
+// Whether the page opened at the playground, and the reader has not scrolled or pressed anything
+// since
+let held = false
 
-function onMove() {
-  moved = true
+function release() {
+  held = false
 }
 
 for (const type of [
@@ -67,24 +65,34 @@ for (const type of [
   'keydown',
   'pointerdown'
 ]) {
-  addEventListener(type, onMove, {
+  addEventListener(type, release, {
     once: true,
     passive: true
   })
 }
 
 /**
- * Ends the room kept while the engine loads, at the first result or the failure. On a phone the
- * playground then grows above the docs, so a link to a docs' section, such as #cli, is brought
- * back into view where the browser doesn't anchor the scroll (Safari).
+ * Opens the page at the playground, for a link to a query: on a phone it stands under the docs. A
+ * reload, Back and Forward keep the scroll that the browser restores.
+ */
+export function openAtInteractive() {
+  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+
+  if (navigation?.type === 'navigate') {
+    held = true
+    scrollToInteractive()
+  }
+}
+
+/**
+ * Ends the room kept while the engine loads, at the first result or the failure. A page opened at
+ * the playground is brought back to it: the code's font may have moved it by then, where the
+ * browser doesn't anchor the scroll (Safari).
  */
 export function endStart() {
   container.removeAttribute('data-starting')
 
-  const hash = location.hash.slice(1)
-  const target = hash && document.getElementById(safeDecode(hash))
-
-  if (target && !moved && !container.contains(target)) {
-    requestAnimationFrame(() => target.scrollIntoView())
+  if (held) {
+    requestAnimationFrame(scrollToInteractive)
   }
 }

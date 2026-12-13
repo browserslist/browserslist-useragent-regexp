@@ -8,7 +8,7 @@ import Versions from '../Versions/Versions.astro'
 import styles from './Playground.module.css'
 ---
 
-<main class={styles.root} data-id="interactive" data-starting>
+<main class={styles.root} id="playground" data-id="interactive" data-starting>
   <!-- The page's name while the intro is hidden, without the docs -->
   <h1 class:list={['VisuallyHidden', styles.name]}>browserslist-useragent-regexp</h1>
   <PlaygroundTitle>Compile a regex</PlaygroundTitle>

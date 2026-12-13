@@ -52,7 +52,12 @@ docs.addEventListener('click', () => {
     withoutDocsFallback = next
   }
 
+  // On a phone the docs come and go above the button: the page scrolls by as much, so the button
+  // stays under the finger. Safari doesn't anchor the scroll itself
+  const { top } = docs.getBoundingClientRect()
+
   parseUrl()
+  scrollBy(0, docs.getBoundingClientRect().top - top)
 })
 
 addEventListener('popstate', parseUrl)
