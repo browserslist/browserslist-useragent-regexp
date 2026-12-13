@@ -42,6 +42,6 @@
   },
   "devDependencies": {
     "lightningcss": "^1.33.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.0"
   }
 }
