@@ -1,0 +1,238 @@
+import CodeBlock from './view/CodeBlock/CodeBlock.astro'
+import CodeBlockSwitch from './view/CodeBlock/CodeBlockSwitch.astro'
+import DescriptionList from './view/DescriptionList/DescriptionList.astro'
+import DescriptionListItem from './view/DescriptionList/DescriptionListItem.astro'
+import Disclosure from './view/Disclosure/Disclosure.astro'
+import DocsHeading from './view/Docs/DocsHeading.astro'
+import OptionsReference from './view/Options/OptionsReference.astro'
+import QueryLink from './view/QueryLink/QueryLink.astro'
+import UserAgentButton from './view/UserAgentButton/UserAgentButton.astro'
+import {
+  BINGBOT_USER_AGENT,
+  GOOGLEBOT_USER_AGENT,
+  WEBVIEW_USER_AGENT,
+  regexesExample,
+  supportedBrowsersModule,
+  supportedBrowsersScripts,
+  unsupportedBrowsersScripts
+} from './data/examples.ts'
+
+## Why?
+
+Build tools like Babel and Autoprefixer take the browsers to support from the Browserslist config, and in other browsers the site may break. This library compiles the same config to one regex at build time, so the page itself can tell such a browser with a single `test` call, without `browserslist` and its data at runtime, and show a notice or redirect.
+
+On a server, the regex is [faster](https://gist.github.com/dangreen/55c41072d8891efd3a772a4739d6cd9d) than `matchesUA` of [`browserslist-useragent`](https://github.com/browserslist/browserslist-useragent), which resolves the query and parses the user agent on every call.
+
+## Get started
+
+<DocsHeading id="install" level={3} step={1}>Install the package</DocsHeading>
+
+<CodeBlockSwitch
+  id="install_manager"
+  name="manager"
+  label="Package manager"
+  lang="sh"
+  code={{
+    pnpm: 'pnpm add -D browserslist-useragent-regexp',
+    npm: 'npm i -D browserslist-useragent-regexp',
+    yarn: 'yarn add -D browserslist-useragent-regexp'
+  }}
+/>
+
+It’s ESM-only and needs Node.js 22 or newer.
+
+<DocsHeading id="list-browsers" level={3} step={2}>List the browsers you support</DocsHeading>
+
+In **.browserslistrc**, for example:
+
+<QueryLink query="last 2 versions, not dead" options={['allowHigherVersions']} variant="pre"><pre><code>last 2 versions</code><code>not dead</code></pre></QueryLink>
+
+<DocsHeading id="add-script" level={3} step={3}>Add a script to package.json</DocsHeading>
+
+<CodeBlockSwitch
+  id="supported_system"
+  name="system"
+  label="System"
+  lang="json"
+  code={supportedBrowsersScripts}
+/>
+
+<DocsHeading id="run-script" level={3} step={4}>Run it</DocsHeading>
+
+<CodeBlockSwitch
+  id="run_manager"
+  name="manager"
+  label="Package manager"
+  lang="sh"
+  code={{
+    pnpm: 'pnpm supported-browsers',
+    npm: 'npm run supported-browsers',
+    yarn: 'yarn supported-browsers'
+  }}
+/>
+
+<CodeBlock title="supported-browsers.js" lang="js" code={supportedBrowsersModule} variant="regex" />
+
+<DocsHeading id="check-browser" level={3} step={5}>Check the visitor’s browser</DocsHeading>
+
+```js
+import supportedBrowsers from './supported-browsers.js'
+
+if (!supportedBrowsers.test(navigator.userAgent)) {
+  alert('Your browser is not supported.')
+}
+```
+
+## CLI
+
+<CodeBlockSwitch
+  id="cli_manager"
+  name="manager"
+  label="Package manager"
+  lang="sh"
+  code={{
+    pnpm: 'pnpm browserslist-useragent-regexp [query] [...options]',
+    npm: 'npx browserslist-useragent-regexp [query] [...options]',
+    yarn: 'yarn exec -- browserslist-useragent-regexp [query] [...options]'
+  }}
+/>
+
+`bluare` is a short alias. Each of the [options](#options) is a flag, such as `--allowHigherVersions`. A flag turns an option on, so the CLI can’t turn off `ignorePatch`, which is on by default.
+
+<DescriptionList>
+  <DescriptionListItem name="query">Browserslist query to use instead of the config of your project, such as <QueryLink query="defaults" />.</DescriptionListItem>
+  <DescriptionListItem name="--verbose, -v">Print additional info about the regexes.</DescriptionListItem>
+  <DescriptionListItem name="--help, -h">Print the help message.</DescriptionListItem>
+</DescriptionList>
+
+## JS API
+
+Both methods take the same [options](#options). The regexes are made for `test`: parts that don’t change whether a regex matches are removed, so `exec` and `match` may find other, usually shorter matches.
+
+<DocsHeading id="get-user-agent-regex" level={3}>getUserAgentRegex(options?): RegExp</DocsHeading>
+
+One regex for all the requested browsers and versions, the one the CLI prints.
+
+```js
+import { getUserAgentRegex } from 'browserslist-useragent-regexp'
+
+const supportedBrowsers = getUserAgentRegex({
+  browsers: ['last 2 versions', 'not dead'],
+  allowHigherVersions: true
+})
+```
+
+<DocsHeading id="get-user-agent-regexes" level={3}>getUserAgentRegexes(options?): RegexInfo[]</DocsHeading>
+
+A separate regex for every requested browser, with its family and versions. Use it to inspect what a query matches, or to combine the regexes on your own.
+
+<CodeBlock lang="js" code={regexesExample} />
+
+<Disclosure title="Regex info object" level={4} id="regex-info-object">
+
+<DescriptionList>
+  <DescriptionListItem name="family" type="string">Browser family, as named in caniuse-lite: `chrome`, `firefox`, `ios_saf` and so on.</DescriptionListItem>
+  <DescriptionListItem name="requestVersions" type="[number, number, number][]">Browser versions requested by the query.</DescriptionListItem>
+  <DescriptionListItem name="matchedVersions" type="[number, number, number][]">Requested versions that the regex matches.</DescriptionListItem>
+  <DescriptionListItem name="regex" type="RegExp">Regex to match a user agent with the family and versions.</DescriptionListItem>
+  <DescriptionListItem name="regexAst" type="AstRegExp">[regexp-tree](https://github.com/DmitrySoshnikov/regexp-tree) AST of the regex.</DescriptionListItem>
+  <DescriptionListItem name="sourceRegex" type="RegExp">Original user agent regex, without versions.</DescriptionListItem>
+  <DescriptionListItem name="version" type="[number, number, number] | undefined">Browser version, when the source regex matches only one.</DescriptionListItem>
+  <DescriptionListItem name="minVersion, maxVersion" type="[number, number, number] | undefined">The lowest and the highest browser versions that the source regex matches.</DescriptionListItem>
+</DescriptionList>
+
+</Disclosure>
+
+<Disclosure title="Step by step" level={3} id="step-by-step">
+
+Both methods are shortcuts for a pipeline of exported functions. Call them one by one to get the intermediate results, as the `--verbose` option of the CLI does:
+
+```js
+import {
+  defaultOptions,
+  getBrowsersList,
+  mergeBrowserVersions,
+  getRegexesForBrowsers,
+  applyVersionsToRegexes,
+  compileRegexes,
+  compileRegex
+} from 'browserslist-useragent-regexp'
+
+const options = {
+  ...defaultOptions,
+  browsers: 'last 2 versions'
+}
+const browsers = mergeBrowserVersions(getBrowsersList(options))
+const regexes = applyVersionsToRegexes(getRegexesForBrowsers(browsers, options), options)
+
+compileRegexes(regexes) // the same as getUserAgentRegexes(options)
+compileRegex(regexes) // the same as getUserAgentRegex(options)
+```
+
+<DescriptionList>
+  <DescriptionListItem name="getBrowsersList(options)">Resolves the Browserslist query to `{ family, version }` objects.</DescriptionListItem>
+  <DescriptionListItem name="mergeBrowserVersions(browsers)">Groups the browsers to a `Map` of family to its versions.</DescriptionListItem>
+  <DescriptionListItem name="getRegexesForBrowsers(browsers, options)">Picks user agent regexes for the browsers from [ua-regexes-lite](https://github.com/TrigenSoftware/ua-regexes-lite).</DescriptionListItem>
+  <DescriptionListItem name="applyVersionsToRegexes(regexes, options)">Puts the requested versions into the regexes.</DescriptionListItem>
+  <DescriptionListItem name="compileRegexes(regexes)">Optimizes every regex and turns it into `RegExp`.</DescriptionListItem>
+  <DescriptionListItem name="compileRegex(regexes)">Joins the regexes into one optimized `RegExp`.</DescriptionListItem>
+  <DescriptionListItem name="getPreUserAgentRegexes(options)">Runs the steps up to `applyVersionsToRegexes` at once, applying the default options.</DescriptionListItem>
+  <DescriptionListItem name="defaultOptions">Default values of the [options](#options).</DescriptionListItem>
+</DescriptionList>
+
+</Disclosure>
+
+## Options
+
+The same in the CLI, as flags, and in the JS API. Without a query both take the Browserslist config of your project.
+
+<OptionsReference>
+  <DescriptionListItem name="browsers" type="string | string[]">JS API only: a Browserslist query or an array of queries, to use instead of the config of your project.</DescriptionListItem>
+</OptionsReference>
+
+The JS API also takes any of the [`browserslist` options](https://github.com/browserslist/browserslist#js-api), for example `path` or `env`.
+
+## Unsupported browsers
+
+With the `unsupported` option, or `--unsupported` in the CLI, the regex matches the browsers the query talks about, in the versions it doesn’t select. The query talks about a browser when it names it, selects any of its versions, or excludes them with `not`, like <QueryLink query="defaults, not dead" options={['unsupported']}><code>not dead</code></QueryLink> in <QueryLink query="defaults" options={['unsupported']} /> does. Other browsers, versions newer than the Browserslist data, and most bots don’t match, so you can redirect only the browsers known to be unsupported. Compile the regex with a script in **package.json**:
+
+<CodeBlockSwitch
+  id="unsupported_system"
+  name="system"
+  label="System"
+  lang="json"
+  code={unsupportedBrowsersScripts}
+/>
+
+Then redirect the browsers it matches:
+
+```js
+import unsupportedBrowsers from './unsupported-browsers.js'
+
+if (unsupportedBrowsers.test(navigator.userAgent)) {
+  location.href = '/old-browser.html'
+}
+```
+
+`allowHigherVersions` and `allowVersionsGap` don’t apply to unsupported browsers. `ignoreMinor`, `ignorePatch` and `allowZeroSubversions` don’t make an unsupported version match a selected one: where an ignored part would, it’s compared, like the patch of Android 4.4.3 when the query selects Android 4.4.
+
+## Bots
+
+The regex detects browsers, not bots. Crawlers with a current Chrome in the user agent, like <UserAgentButton userAgent={GOOGLEBOT_USER_AGENT}><span>Googlebot</span></UserAgentButton>, match it, while many others don’t: <UserAgentButton userAgent={BINGBOT_USER_AGENT}><span>Bingbot</span></UserAgentButton>, YandexBot, link preview bots. If you redirect browsers that don’t match, check for bots first, for example with [isbot](https://github.com/omrilotan/isbot):
+
+```js
+import { isbot } from 'isbot'
+import supportedBrowsers from './supported-browsers.js'
+
+if (!isbot(navigator.userAgent) && !supportedBrowsers.test(navigator.userAgent)) {
+  location.href = '/old-browser.html'
+}
+```
+
+## WebViews
+
+WebViews on iPadOS and macOS send a user agent without a browser version, like <code>{WEBVIEW_USER_AGENT}</code> <UserAgentButton userAgent={WEBVIEW_USER_AGENT}><span>Test it</span></UserAgentButton>: Apple froze both the macOS and the WebKit versions in it. The regex can’t match such a user agent by version, so it doesn’t match it. In your own app you can add the version to the WebView’s user agent, for example with `applicationNameForUserAgent` of `WKWebViewConfiguration`.
+
+## RE2
+
+The regexes have no lookarounds and backreferences, so they work with [RE2](https://github.com/google/re2/wiki/Syntax) too, like Go’s `regexp`.

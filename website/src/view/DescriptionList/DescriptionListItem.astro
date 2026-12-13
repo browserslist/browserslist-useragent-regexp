@@ -1,0 +1,23 @@
+---
+/**
+ * An item of a reference list: a name, with its type and default, and what it does.
+ */
+import styles from './DescriptionList.module.css'
+
+interface Props {
+  name: string
+  type?: string
+  default?: string | undefined
+}
+
+const { name, type, default: defaultValue } = Astro.props
+---
+
+<div class={styles.item}>
+  <dt class={styles.term}>
+    <code class={styles.name}>{name}</code>
+    {type && <code class={styles.note}>{type}</code>}
+    {defaultValue && <span class={styles.note}>default <code>{defaultValue}</code></span>}
+  </dt>
+  <dd class={styles.description}><slot /></dd>
+</div>

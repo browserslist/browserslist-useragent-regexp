@@ -1,0 +1,30 @@
+---
+import styles from './Badge.module.css'
+
+interface Props {
+  href: string
+  /** The logo's URL. */
+  logo: string
+  /** The logo's words: what the count counts. Empty where the badge's own words name it. */
+  alt?: string
+  /** `github`: the mark turns light in the dark scheme. `secondary`: it hides where the row is narrow. */
+  variant?: 'github' | 'secondary'
+}
+
+const {
+  href,
+  logo,
+  alt = '',
+  variant
+} = Astro.props
+---
+
+<a
+  class:list={[styles.root, variant && styles[variant], 'TouchTarget']}
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <img src={logo} alt={alt} class={styles.logo} />
+  <slot />
+</a>

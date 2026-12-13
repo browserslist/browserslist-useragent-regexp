@@ -1,0 +1,19 @@
+---
+/**
+ * Something in the text that loads into the playground, such as a query or a user agent. With
+ * `href` it is a link, without one a button. The slot holds one element, its look: a `code`, or a
+ * `span` of words.
+ */
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Chip.module.css'
+
+type Props = HTMLAttributes<'a'> & HTMLAttributes<'button'>
+
+const { href, ...attributes } = Astro.props
+---
+
+{
+  href
+    ? <a class:list={[styles.root, 'TouchTarget']} href={href} {...attributes}><slot /></a>
+    : <button class:list={[styles.root, 'TouchTarget']} type="button" {...attributes}><slot /></button>
+}

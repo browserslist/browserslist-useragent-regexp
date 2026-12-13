@@ -1,0 +1,15 @@
+---
+import github from '../../assets/Badges/github.svg?url'
+import Badge from '../Badge/Badge.astro'
+import styles from './Footer.module.css'
+---
+
+<footer class={styles.root}>
+  <Badge
+    href="https://github.com/browserslist/browserslist-useragent-regexp/tree/master/website"
+    logo={github}
+    variant="github"
+  >
+    Website source code
+  </Badge>
+</footer>

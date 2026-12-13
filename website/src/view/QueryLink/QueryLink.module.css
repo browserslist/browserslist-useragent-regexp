@@ -1,0 +1,63 @@
+/**
+ * QueryLink: a link that loads a Browserslist query, and the options it turns on, into the
+ * playground: a Chip in running text, or a full-width block for a multi-line query, accent code on
+ * the code tint. browsersl.ist's ConfigLink (client/view/ConfigLink/ConfigLink.css), renamed
+ * (decisions F22), on the system's tokens, with the mockup's Changed: parts. Left out:
+ * .ConfigLink.is-fix and its hover, as the warning's action is the copy button now, and
+ * `.ConfigLink > pre { line-height: 20px }`, which its code's 22px overrides (decisions F25)
+ */
+
+/**
+ * The block: a line of code per row of the query. Changed: full width, where browsersl.ist's
+ * blocks shrink to their text; the user's call on 2026-12-05
+ */
+.pre {
+  display: block;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+
+  & > pre {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-12);
+    margin: 0;
+    background-color: var(--bg-code);
+    border-radius: var(--radius-md);
+  }
+
+  /* The snippet style, in the accent */
+  & code {
+    overflow: hidden;
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-light);
+    color: var(--accent);
+    white-space: pre-wrap;
+  }
+
+  /**
+   * Changed: a press shrinks the block's ground, and the link's box stays still. Base's press
+   * scale would pull a full-width link's ends away from the pointer, so a click near them
+   * would miss it
+   */
+  &:active {
+    transform: none;
+  }
+
+  &:active > pre {
+    transform: scale(var(--scale-pressed));
+  }
+
+  /**
+   * New: keyboard focus takes the hover's ground, where browsersl.ist's keeps the rest's
+   * (decisions R-DSL-4-docs)
+   */
+  &:focus-visible > pre {
+    background-color: var(--bg-code-hover);
+  }
+
+  @media (hover) {
+    &:hover > pre {
+      background-color: var(--bg-code-hover);
+    }
+  }
+}

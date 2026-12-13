@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://browserslist-useragent-regexp.js.org/sitemap-index.xml

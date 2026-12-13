@@ -1,0 +1,20 @@
+---
+/**
+ * Docs' part: a section's heading, a link to itself. The Markdown's `##` takes it too.
+ */
+import styles from './Docs.module.css'
+
+interface Props {
+  id: string
+  level?: 2 | 3
+  /** The number of a step. */
+  step?: number
+}
+
+const { id, level = 2, step } = Astro.props
+const Heading = `h${level}` as const
+---
+
+<Heading id={id} class:list={[styles.heading, level === 3 && styles.section]}>
+  {step && <><span class={styles.step}>{step}</span>{' '}</>}<a class={styles.anchor} href={`#${id}`}><slot /></a>
+</Heading>

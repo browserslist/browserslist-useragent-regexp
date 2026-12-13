@@ -1,0 +1,18 @@
+---
+/**
+ * A button in the text that puts a user agent into the playground's “Test a user agent”.
+ */
+import Chip from '../Chip/Chip.astro'
+
+interface Props {
+  userAgent: string
+}
+
+const { userAgent } = Astro.props
+---
+
+<Chip data-user-agent={userAgent}><slot /></Chip>
+
+<script>
+  import './UserAgentButton.ts'
+</script>

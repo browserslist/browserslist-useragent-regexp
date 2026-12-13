@@ -1,0 +1,28 @@
+---
+import Content, { getHeadings } from '../../docs.mdx'
+import CodeBlock from '../CodeBlock/CodeBlock.astro'
+import Link from '../Link/Link.astro'
+import DocsHeading from './DocsHeading.astro'
+import styles from './Docs.module.css'
+
+// “See also” only leads away from the page, so the contents leave it out
+const headings = getHeadings().filter(({ depth, slug }) => depth === 2 && slug !== 'see-also')
+---
+
+<section class={styles.root} aria-label="Docs">
+  <nav class={styles.contents} aria-label="Contents">
+    <ul>
+      {headings.map(({ slug, text }) => (
+        <li><Link class="TouchTarget" href={`#${slug}`}>{text}</Link></li>
+      ))}
+    </ul>
+  </nav>
+  <!-- What the docs' Markdown renders as -->
+  <Content
+    components={{
+      a: Link,
+      h2: DocsHeading,
+      pre: CodeBlock
+    }}
+  />
+</section>

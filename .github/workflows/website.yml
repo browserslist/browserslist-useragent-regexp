@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - master
+  # Daily, so the site compiles queries with fresh browser data
+  schedule:
+    - cron: '17 3 * * *'
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
@@ -13,12 +16,9 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
-    name: deploy website
+    name: build website
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,16 +33,29 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install
+      # For this build alone: the lockfile in the repository stays as it is
+      - name: Update browser data
+        run: pnpm update -r caniuse-lite baseline-browser-mapping
       - name: Build website
-        run: |
-          pnpm build
-          pnpm build:demo
+        run: pnpm docs:build
+        env:
+          # The badges' counts come from the GitHub API, whose limit for the runner's address is low
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: './docs'
+          path: './website/dist'
+  # A job of its own: right after the upload, the artifact may not be listed yet, and the deploy would not find it
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    name: deploy website
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

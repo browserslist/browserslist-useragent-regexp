@@ -1,0 +1,18 @@
+---
+import { GROUPS } from '../../lib/groups.ts'
+import styles from './Legend.module.css'
+---
+
+<!-- The highlight's legend, a button per browser group; Legend.ts shows those with parts -->
+<div class={styles.root} role="group" aria-labelledby="legend_name" data-id="legend" hidden>
+  <span class="VisuallyHidden" id="legend_name">Highlight a browser’s parts in the regex</span>
+  {GROUPS.map(group => (
+    <button
+      type="button"
+      class:list={[styles.item, 'TouchTarget']}
+      data-group={group.id}
+      aria-pressed="false"
+      hidden
+    >{group.name}</button>
+  ))}
+</div>

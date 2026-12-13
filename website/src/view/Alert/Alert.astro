@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Alert.module.css'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** What the alert is. */
+  type: 'error' | 'warning'
+}
+
+const {
+  type,
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<div class:list={[styles.root, styles[type], className]} {...attributes}>
+  <slot />
+</div>
