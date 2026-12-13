@@ -1,0 +1,139 @@
+/* Tokens of the site, generated from the design system’s tokens.json. Change the design system, then copy its build here. */
+
+:root {
+  color-scheme: light dark;
+  --main-bg: light-dark(oklch(1 0 0), oklch(0.23 0 0));
+  --bg-muted: light-dark(oklch(0.97 0.003 280), oklch(0.31 0 0));
+  --bg-muted-hover: light-dark(oklch(0.94 0.003 280), oklch(0.34 0 0));
+  --accent: light-dark(#0052a8, oklch(0.77 0.11 256));
+  --bg-code: light-dark(#318dff1a, oklch(0.65 0 256 / 10%));
+  --bg-code-hover: light-dark(#318dff29, oklch(0.65 0 256 / 20%));
+  --bg-warning-action: light-dark(oklch(0 0 0 / 10%), oklch(0.31 0 0));
+  --bg-warning-action-hover: light-dark(oklch(0 0 0 / 16%), oklch(0.28 0 0));
+  --text-primary: light-dark(oklch(0.1 0 0), #fff);
+  --text-secondary: light-dark(oklch(0.23 0 0 / 65%), oklch(1 0 0 / 50%));
+  --text-syntax: light-dark(oklch(0.23 0 0 / 65%), oklch(1 0 0 / 55%));
+  --text-underline: light-dark(oklch(0.23 0 0 / 48%), oklch(1 0 0 / 40%));
+  --text-underline-hover: light-dark(oklch(0.23 0 0), oklch(1 0 0 / 85%));
+  --text-warning-action: light-dark(oklch(0 0 0), oklch(1 0 0));
+  --bg-warning: light-dark(oklch(0.94 0.09 95), oklch(0.76 0.15 83 / 20%));
+  --bg-error: light-dark(oklch(0.82 0.09 20), oklch(0.76 0.14 20 / 20%));
+  --border-field: light-dark(oklch(0.23 0 0 / 50%), oklch(1 0 0 / 41%));
+  --browser-chrome: light-dark(oklch(0.49 0.13 148), oklch(0.72 0.16 148));
+  --browser-safari: light-dark(oklch(0.57 0.15 258), oklch(0.78 0.11 258));
+  --browser-firefox: light-dark(oklch(0.6 0.13 59), oklch(0.8 0.13 59));
+  --browser-edge: light-dark(oklch(0.59 0.1 205), oklch(0.83 0.1 205));
+  --browser-samsung: light-dark(oklch(0.46 0.15 305), oklch(0.66 0.15 305));
+  --browser-opera: light-dark(oklch(0.48 0.17 25), oklch(0.68 0.16 25));
+  --browser-ie: light-dark(oklch(0.5 0.1 92), oklch(0.92 0.1 92));
+  --browser-other: light-dark(oklch(0.57 0 0), oklch(0.72 0 0));
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-control-block-start: 0.2125em;
+  --space-control-block-end: 0.25em;
+  --space-control-inline: 0.5em;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --size-control: 28px;
+  --size-icon: 20px;
+  --size-target: 44px;
+  --size-border: 1px;
+  --size-focus-offset: 1px;
+  --size-group-underline: 2px;
+  --size-group-underline-offset: 4px;
+  --breakpoint-sm: 460px;
+  --breakpoint-md: 740px;
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-16: 16px;
+  --font-size-22: 22px;
+  --line-height-16: 16px;
+  --line-height-20: 20px;
+  --line-height-22: 22px;
+  --line-height-26: 26px;
+  --line-height-control: 1.42;
+  --line-height-none: 1;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-body: 0.01em;
+  --letter-spacing-small: 0.02em;
+  --opacity-dimmed: 20%;
+  --scale-pressed: 95%;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --font-mono: "Martian Mono", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:where(.title) {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+:where(.body) {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+:where(.caption) {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+:where(.overline) {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+:where(.control) {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.42;
+  font-weight: 400;
+}
+
+:where(.code) {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+:where(.snippet) {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 300;
+}
+
+:where(.field) {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 300;
+}

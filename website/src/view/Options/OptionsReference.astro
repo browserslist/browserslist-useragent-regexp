@@ -1,0 +1,53 @@
+---
+/**
+ * What each option does, for the docs and for the form's help. In the docs an option also has its
+ * default, and the slot takes the items that the form doesn't have.
+ */
+import {
+  type OptionKey,
+  OPTIONS
+} from '../../lib/options.ts'
+import DescriptionList from '../DescriptionList/DescriptionList.astro'
+import DescriptionListItem from '../DescriptionList/DescriptionListItem.astro'
+import Link from '../Link/Link.astro'
+
+interface Props {
+  /** `help`: the descriptions alone, smaller. */
+  variant?: 'help'
+}
+
+const { variant } = Astro.props
+const isDocs = variant !== 'help'
+
+function getItem(key: OptionKey) {
+  return {
+    name: key,
+    default: isDocs ? String(OPTIONS.find(option => option.key === key)?.default) : undefined
+  }
+}
+---
+
+<DescriptionList variant={isDocs ? undefined : 'caption'}>
+  <DescriptionListItem {...getItem('ignorePatch')}>
+    Ignore differences in patch browser versions.
+  </DescriptionListItem>
+  <DescriptionListItem {...getItem('ignoreMinor')}>
+    Ignore differences in minor browser versions.
+  </DescriptionListItem>
+  <DescriptionListItem {...getItem('allowHigherVersions')}>
+    For all the browsers in the query, match if the user agent version is equal to or higher than
+    the one the query selects.
+  </DescriptionListItem>
+  <DescriptionListItem {...getItem('allowVersionsGap')}>
+    With <code>allowHigherVersions</code>, match higher versions only above the newest selected
+    one, so versions between the selected ones don’t match.
+  </DescriptionListItem>
+  <DescriptionListItem {...getItem('allowZeroSubversions')}>
+    Ignore match of patch or patch and minor, if they are 0.
+  </DescriptionListItem>
+  <DescriptionListItem {...getItem('unsupported')}>
+    Match the browsers the query talks about, in the versions it doesn’t select.
+    {isDocs && <>See <Link href="#unsupported-browsers">Unsupported browsers</Link>.</>}
+  </DescriptionListItem>
+  <slot />
+</DescriptionList>

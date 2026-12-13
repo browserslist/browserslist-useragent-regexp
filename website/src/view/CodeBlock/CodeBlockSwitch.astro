@@ -1,0 +1,40 @@
+---
+/**
+ * A code block that differs by tool, such as a package manager or a system: it shows one tool's
+ * code, and its header holds the choice. The blocks of one `name` change together.
+ */
+import CodeBlock from './CodeBlock.astro'
+import styles from './CodeBlock.module.css'
+
+interface Props {
+  /** The block's own id: each has its own radio buttons. */
+  id: string
+  /** What the choice is of. The blocks that share it share the choice. */
+  name: 'manager' | 'system'
+  /** The choice's name for assistive technology. */
+  label: string
+  lang: 'js' | 'json' | 'sh'
+  /** Up to three codes by their tool's name. The first shows until another is chosen. */
+  code: Record<string, string>
+}
+
+const { id, name, label, lang, code } = Astro.props
+---
+
+<CodeBlock class={styles.switched} code={Object.values(code)} lang={lang}>
+  <fieldset class={styles.switch} slot="header" data-code-switch={name}>
+    <legend class="VisuallyHidden">{label}</legend>
+    {
+      Object.keys(code).map((tool, index) => (
+        <label class:list={[styles.choice, 'TouchTarget']}>
+          <input class={styles.radio} type="radio" name={id} value={tool} checked={index === 0} />
+          {tool}
+        </label>
+      ))
+    }
+  </fieldset>
+</CodeBlock>
+
+<script>
+  import './CodeBlockSwitch.ts'
+</script>

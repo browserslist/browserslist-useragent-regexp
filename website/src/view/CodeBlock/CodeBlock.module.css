@@ -1,0 +1,162 @@
+/**
+ * CodeBlock: code on the muted ground, with a Copy button in its corner. The header over the code
+ * names its file or holds a switch between several tools' codes; with neither, the button alone
+ * stands in the corner and the first lines run up to it. The lines wrap, never scroll. The colors
+ * are Shiki's css-variables theme on a palette of the block's own: three inks, for keywords,
+ * strings and constants
+ */
+.root {
+  --code-block-color-keyword: light-dark(oklch(0.46 0.15 305), oklch(0.78 0.11 305));
+  --code-block-color-string: light-dark(oklch(0.46 0.11 148), oklch(0.78 0.12 148));
+  --code-block-color-constant: light-dark(oklch(0.5 0.12 50), oklch(0.8 0.11 59));
+  --astro-code-foreground: var(--text-primary);
+  --astro-code-token-keyword: var(--code-block-color-keyword);
+  --astro-code-token-string: var(--code-block-color-string);
+  --astro-code-token-string-expression: var(--code-block-color-string);
+  --astro-code-token-constant: var(--code-block-color-constant);
+  --astro-code-token-comment: var(--text-syntax);
+  --astro-code-token-parameter: var(--text-primary);
+  --astro-code-token-function: var(--text-primary);
+  --astro-code-token-punctuation: var(--text-primary);
+  --astro-code-token-link: var(--text-primary);
+
+  padding: var(--space-12);
+  margin: var(--space-16) 0;
+  background-color: var(--bg-muted);
+  border-radius: var(--radius-md);
+
+  & pre {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  & code {
+    font-weight: var(--font-weight-light);
+  }
+}
+
+/**
+ * A module that exports a generated regex. The regex is as the playground draws it (Regex): its
+ * syntax steps back, and it fills its lines, as it has no words to keep whole
+ */
+.regex {
+  --astro-code-token-keyword: var(--text-syntax);
+  --astro-code-token-string-expression: var(--text-primary);
+  --astro-code-token-constant: var(--text-syntax);
+
+  & pre {
+    word-break: break-all;
+  }
+
+  /* Shiki counts the regex's operators as keywords too: the line's first two, “export default”, are */
+  & code > span > span:nth-child(-n + 2) {
+    --astro-code-token-keyword: var(--code-block-color-keyword);
+  }
+}
+
+/* The button's look stands 4px nearer the corner than the code does */
+.header {
+  display: flex;
+  gap: var(--space-16);
+  align-items: center;
+  min-height: var(--size-control);
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-4) 0;
+
+  &.empty {
+    float: right;
+    margin-bottom: 0;
+    margin-left: var(--space-16);
+  }
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  flex-shrink: 0;
+  align-content: center;
+  margin-left: auto;
+  font-size: var(--font-size-14);
+  background-color: transparent;
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+.refusal {
+  margin: var(--space-8) 0 0;
+}
+
+/**
+ * The tools' names, the chosen one underlined. A radio button covers its name and draws nothing
+ * but the browser's focus ring
+ */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-16);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.choice {
+  position: relative;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:has(:checked) {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-thickness: var(--size-group-underline);
+    text-underline-offset: var(--size-group-underline-offset);
+  }
+
+  @media (hover) {
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  appearance: none;
+  cursor: inherit;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* A switch's codes share one cell, as tall as the tallest, so a choice moves nothing on the page */
+.switched {
+  & .codes {
+    display: grid;
+  }
+
+  & pre {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+  }
+
+  &:has(label:nth-of-type(1) :checked) pre:nth-of-type(1),
+  &:has(label:nth-of-type(2) :checked) pre:nth-of-type(2),
+  &:has(label:nth-of-type(3) :checked) pre:nth-of-type(3) {
+    visibility: visible;
+  }
+}

@@ -1,0 +1,44 @@
+---
+import { versions } from '../../data/versions.ts'
+import styles from './Versions.module.css'
+---
+
+<div class={styles.root}>
+  <p class={styles.item}>
+    browserslist-useragent-regexp
+    <a
+      class={styles.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://github.com/browserslist/browserslist-useragent-regexp/blob/master/CHANGELOG.md"
+      >{versions.library}</a
+    >
+  </p>
+  <p class={styles.item}>
+    Browserslist
+    <a
+      class={styles.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://github.com/browserslist/browserslist/blob/main/CHANGELOG.md"
+      >{versions.browserslist}</a
+    >
+  </p>
+  <p class={styles.item}>
+    Can I Use
+    <a
+      class={styles.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://www.npmjs.com/package/caniuse-lite"
+      >{versions.caniuse}</a
+    >
+  </p>
+  <p class={styles.item}>
+    Compiled in
+    <strong class={styles.time} data-id="versions_ms"></strong>
+  </p>
+  <p class:list={[styles.item, styles.extra]}>
+    <button class={styles.link} data-id="versions_docs">Hide docs</button>
+  </p>
+</div>

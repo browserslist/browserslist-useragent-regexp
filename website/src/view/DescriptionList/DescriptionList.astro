@@ -1,0 +1,15 @@
+---
+/**
+ * A reference list: names, each with what it does. Its items are DescriptionListItem.
+ */
+import styles from './DescriptionList.module.css'
+
+interface Props {
+  /** `caption`: smaller, each name beside its description where there is room. */
+  variant?: 'caption' | undefined
+}
+
+const { variant } = Astro.props
+---
+
+<dl class:list={[styles.root, variant && styles[variant]]}><slot /></dl>

@@ -1,0 +1,78 @@
+/**
+ * Chip: something in running text that loads into the playground, accent words or code on the
+ * code tint. browsersl.ist's ConfigLink (client/view/ConfigLink/ConfigLink.css) on the system's
+ * tokens. Under a finger it takes TouchTarget's 44px hit area from its markup (decisions F17)
+ */
+.root {
+  display: inline-block;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  & > * {
+    display: inline-block;
+    padding: 0 var(--space-4);
+    color: var(--accent);
+    background-color: var(--bg-code);
+    border-radius: var(--radius-sm);
+  }
+
+  /* The snippet style */
+  & > code {
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-light);
+  }
+
+  /**
+   * New: keyboard focus takes the hover's ground, where browsersl.ist's keeps the rest's
+   * (decisions R-DSL-4-docs)
+   */
+  &:focus-visible > * {
+    background-color: var(--bg-code-hover);
+  }
+
+  @media (hover) {
+    &:hover > * {
+      background-color: var(--bg-code-hover);
+    }
+  }
+}
+
+/**
+ * New: under a finger a chip's look takes its own presses, over a neighbour's hit area. Two chips
+ * on adjacent lines, as the placeholder's on a phone, stand 22px apart, so the later one's 44px
+ * hit area would reach over the earlier one's words. The press shrinks the look, not the chip:
+ * a transform on the chip would make it a layer of its own, which the neighbour's hit area
+ * covers whole while the finger is down (decisions R-F17-docs)
+ */
+@media (pointer: coarse) {
+  .root {
+    &:active {
+      transform: none;
+    }
+
+    &:active > * {
+      transform: scale(var(--scale-pressed));
+    }
+
+    & > * {
+      /* One-off: the look's layer over the hit areas, which no scale owns */
+      --chip-z-index-look: 1;
+
+      position: relative;
+      z-index: var(--chip-z-index-look);
+    }
+  }
+}
+
+/* Forced colors drop the tint and draw a link in their own color, so a button takes an edge */
+@media (forced-colors: active) {
+  button.root > * {
+    outline: var(--size-border) solid ButtonText;
+    outline-offset: calc(-1 * var(--size-border));
+  }
+}

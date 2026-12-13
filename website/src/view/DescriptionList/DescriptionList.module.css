@@ -1,0 +1,85 @@
+/**
+ * DescriptionList: a reference, such as the options. A name stands on its own line, with its type
+ * and default beside it in the secondary color, over what it does. There is more room between two
+ * items than inside one
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin: var(--space-16) 0;
+}
+
+.term {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-12);
+  align-items: baseline;
+}
+
+/* A long name, such as a function with its arguments, breaks on a phone */
+.name {
+  min-width: 0;
+  font-size: var(--font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-22);
+  color: var(--text-secondary);
+
+  & code {
+    font: inherit;
+  }
+}
+
+/* The body style */
+.description {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-body);
+}
+
+/**
+ * The caption style, for a list inside a tool: each description beside its name, or under it
+ * where the room is short
+ */
+.caption {
+  /* One-offs: the names' column, as wide as the longest option, and the room a description needs */
+  --description-list-size-names: 184px;
+  --description-list-size-description: 240px;
+
+  gap: var(--space-8);
+  margin: 0 0 var(--space-8);
+
+  & .item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-16);
+  }
+
+  & .term {
+    flex: 0 0 var(--description-list-size-names);
+  }
+
+  & .name {
+    font-size: var(--font-size-13);
+    line-height: var(--line-height-20);
+  }
+
+  & .description {
+    flex: 1 1 var(--description-list-size-description);
+    margin: 0;
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-small);
+
+    & code {
+      line-height: inherit;
+    }
+  }
+}

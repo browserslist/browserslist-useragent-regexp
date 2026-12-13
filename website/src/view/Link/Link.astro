@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Link.module.css'
+
+type Props = HTMLAttributes<'a'>
+
+const {
+  class: className,
+  href,
+  ...attributes
+} = Astro.props
+// A link to another site opens in a new tab
+const external = /^https?:/.test(String(href))
+---
+
+<a
+  class:list={[styles.root, className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...attributes}><slot /></a>

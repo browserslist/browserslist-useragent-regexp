@@ -1,0 +1,57 @@
+---
+/**
+ * A block of highlighted code with a button that copies it. Its header may name the code's file,
+ * or hold a switch that shows one of several codes (CodeBlockSwitch).
+ */
+import { Code } from 'astro:components'
+import CopyButton from '../CopyButton/CopyButton.astro'
+import CopyButtonRefusal from '../CopyButton/CopyButtonRefusal.astro'
+import styles from './CodeBlock.module.css'
+
+interface Props {
+  code: string | string[]
+  lang: 'js' | 'json' | 'sh'
+  /** The file the code stands in. */
+  title?: string | undefined
+  /** `regex`: a module that exports a generated regex, whose syntax steps back and whose lines break anywhere. */
+  variant?: 'regex' | undefined
+  class?: string | undefined
+}
+
+const {
+  code,
+  lang,
+  title,
+  variant,
+  class: className
+} = Astro.props
+const hasHeader = Boolean(title) || Astro.slots.has('header')
+// The lines wrap, so the block takes neither Shiki's inline styles nor the Tab stop it gives a
+// block that scrolls
+const transformer = {
+  pre({ properties }: { properties: Record<string, unknown> }) {
+    delete properties.style
+    delete properties.tabindex
+  }
+}
+---
+
+<div class:list={[styles.root, variant && styles[variant], className]} data-code-block>
+  <div class:list={[styles.header, !hasHeader && styles.empty]}>
+    <slot name="header">{title && <span class={styles.title}>{title}</span>}</slot>
+    <CopyButton class={styles.copy} data-code-copy>Copy</CopyButton>
+  </div>
+  <div class={styles.codes}>
+    {[code].flat().map(text => (
+      <Code code={text} lang={lang} theme="css-variables" transformers={[transformer]} />
+    ))}
+  </div>
+  <!-- CodeBlock.ts gives it the id the button names -->
+  <CopyButtonRefusal class={styles.refusal} data-code-refused hidden>
+    Copying was blocked. The code is selected, so you can copy it yourself.
+  </CopyButtonRefusal>
+</div>
+
+<script>
+  import './CodeBlock.ts'
+</script>

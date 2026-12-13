@@ -1,0 +1,40 @@
+---
+/**
+ * A link that loads a query into the playground's form, with the options it turns on. Its href
+ * holds the same state, for a new tab or a copied link.
+ */
+import Chip from '../Chip/Chip.astro'
+import styles from './QueryLink.module.css'
+
+interface Props {
+  query: string
+  options?: string[]
+  /** `pre`: a query's lines as a code block. */
+  variant?: 'pre'
+}
+
+const { query, options = [], variant } = Astro.props
+const params = new URLSearchParams({
+  q: query
+})
+
+for (const option of options) {
+  params.set(option, 'true')
+}
+
+const attributes = {
+  href: `#${params}`,
+  'data-query': query,
+  'data-options': options.length ? options.join(' ') : undefined
+}
+---
+
+{
+  variant === 'pre'
+    ? <a class={styles.pre} {...attributes}><slot /></a>
+    : <Chip {...attributes}><slot><code>{query}</code></slot></Chip>
+}
+
+<script>
+  import './QueryLink.ts'
+</script>

@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import styles from './Verdict.module.css'
+
+type Props = HTMLAttributes<'p'>
+
+const {
+  class: className,
+  ...attributes
+} = Astro.props
+---
+
+<!-- Verdict.ts writes whether the regex matches a user agent -->
+<p class:list={[styles.root, className]} {...attributes}></p>

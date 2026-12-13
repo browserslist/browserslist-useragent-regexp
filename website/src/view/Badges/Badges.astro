@@ -1,0 +1,29 @@
+---
+import { getStats } from '../../data/stats.ts'
+import github from '../../assets/Badges/github.svg?url'
+import npm from '../../assets/Badges/npm.svg?url'
+import sponsors from '../../assets/Badges/ghsponsors.svg?url'
+import Badge from '../Badge/Badge.astro'
+import styles from './Badges.module.css'
+
+const { githubStars, npmDownloads } = await getStats()
+---
+
+<div class={styles.root}>
+  <Badge
+    href="https://github.com/browserslist/browserslist-useragent-regexp"
+    logo={github}
+    alt="Count of GitHub stars"
+    variant="github"
+  >
+    <span>{githubStars}</span>
+  </Badge>
+  <Badge
+    href="https://www.npmjs.com/package/browserslist-useragent-regexp"
+    logo={npm}
+    alt="Count of npm weekly downloads"
+  >
+    <span>{npmDownloads}</span>
+  </Badge>
+  <Badge href="https://ko-fi.com/dangreen" logo={sponsors} variant="secondary">Ko-fi</Badge>
+</div>

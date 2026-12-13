@@ -1,0 +1,44 @@
+---
+import {
+  OPTIONS,
+  getOptionDisabledReason
+} from '../../lib/options.ts'
+import Disclosure from '../Disclosure/Disclosure.astro'
+import OptionsReference from './OptionsReference.astro'
+import styles from './Options.module.css'
+
+// The defaults' state, which the script keeps: allowVersionsGap has no effect without
+// allowHigherVersions, so it starts disabled, with the reason under the grid
+const defaults = Object.fromEntries(OPTIONS.map(option => [option.key, option.default]))
+---
+
+<fieldset class={styles.root} data-id="options">
+  <legend class="VisuallyHidden">Options</legend>
+  <Disclosure title="Options" level={3} data-id="options_help">
+    <OptionsReference variant="help" />
+  </Disclosure>
+  <div class={styles.grid}>
+    {
+      OPTIONS.map(({ key, default: checked }) => {
+        const disabled = Boolean(getOptionDisabledReason(key, defaults))
+
+        return (
+          <label class:list={[styles.item, 'TouchTarget']}>
+            <input
+              type="checkbox"
+              name={key}
+              class={styles.checkbox}
+              checked={checked}
+              disabled={disabled}
+              aria-describedby={disabled ? 'options_reason' : undefined}
+            />
+            <code>{key}</code>
+          </label>
+        )
+      })
+    }
+  </div>
+  <p class={styles.reason} id="options_reason" data-id="options_reason">
+    <code>allowVersionsGap</code> works with <code>allowHigherVersions</code>.
+  </p>
+</fieldset>
