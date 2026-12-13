@@ -24,6 +24,7 @@ const imageAlt = 'User agent regex compiled from a Browserslist query'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="google-site-verification" content="JbpBLn9A_qAr4OqSunPoFWeahyME9dMplBMUsaOK_I4" />
     <link rel="canonical" href={url} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={name} />
@@ -61,6 +62,16 @@ const imageAlt = 'User agent regex compiled from a Browserslist query'
     <link rel="icon" href={`${base}/favicon.ico`} sizes="32x32" />
     <link rel="icon" href={`${base}/icon.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    {/* Without the hash: the playground keeps the query there, and each edit would count as a view */}
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://cloud.umami.is/script.js"
+        data-website-id="4a713fe4-2ac7-41aa-a4b9-d1fc4be9c333"
+        data-exclude-hash="true"
+      />
+    )}
   </head>
   <body>
     <Intro />
